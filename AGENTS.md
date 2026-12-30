@@ -50,5 +50,5 @@ A frontend-only prototype for Project Kumbhakarna. It demonstrates:
 - Keep fault-case definitions shared between Vitest and the Proof Lab UI.
 
 ## Quality gates
-Run `bun install --frozen-lockfile`, `bun run typecheck`, `bun run build`, `bun run lint` and `bun run test`. Smoke-test all nine routes for HTTP 200. Chart review at 360, 768, 1280 and 1440 px is a separate manual gate. Do not commit node_modules, dist, .output, .wrangler, .env files or OS files.
+Run `bun install --frozen-lockfile`, `bun run typecheck`, `bun run build`, `bun run lint` and `bun run test`. Smoke-test all nine routes for HTTP 200. Responsive CSS contracts cover 360, 768, 1280 and 1440 px in Vitest. Pixel-level chart and layout review at those viewports remains a separate manual gate and must be recorded in `docs/M3_RESPONSIVE_ACCESSIBILITY.md`. Do not commit node_modules, dist, .output, .wrangler, .env files or OS files.
 Every PR must state changes, commands/results, validation deltas, known gaps and a manual QA checklist.
