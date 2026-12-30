@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { webcrypto } from "node:crypto";
+import { webcrypto } from "node:crypto";\nimport { runDeviceFaultSuite } from "./device";
 import {
   acceptCommand, createDevice, makeCommand, tickDevice, localReset, DEVICE_POLICY_VERSION,
   DEVICE_SEED, DEVICE_TRANSITIONS, MAX_RETURN_SHARE_PER_TICK, RETURN_WINDOW_SECONDS,
@@ -17,7 +17,7 @@ async function signed(command: DeviceCommand) {
   return { pair, command: await signDeviceCommand(command, pair.privateKey, webcrypto.subtle) };
 }
 describe("device emulator contracts and safety", () => {
-  it("uses one transition table for the state machine and its diagram", () => {
+  it("passes all fifteen shared fault-injection definitions", () => {\n    const results = runDeviceFaultSuite();\n    expect(results).toHaveLength(15);\n    expect(results.every((result) => result.passed), JSON.stringify(results, null, 2)).toBe(true);\n  });\n  it("uses one transition table for the state machine and its diagram", () => {
     expect(DEVICE_TRANSITIONS.some((x) => x.from === "GRID_NORMAL" && x.to === "EVENT_ARMED")).toBe(true);
   });
   it("signs canonical commands with ECDSA P-256/SHA-256 and detects tampering", async () => {
