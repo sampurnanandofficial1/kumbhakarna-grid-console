@@ -42,7 +42,7 @@ import {
 } from "recharts";
 
 type PageId =
-  "restoration" | "scenarios" | "flex" | "household" | "console" | "economics" | "method";
+  "restoration" | "scenarios" | "flex" | "household" | "console" | "economics" | "method" | "proof";
 const stats = reference.problemStats as Array<{
   id: string;
   label: string;
