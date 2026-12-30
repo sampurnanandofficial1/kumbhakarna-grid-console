@@ -221,6 +221,15 @@ describe("device emulator contracts and safety", () => {
     expect(Math.max(...counts.values())).toBeLessThanOrEqual(2);
     expect(Math.max(...counts.keys())).toBeLessThanOrEqual(105);
   });
+  it("applies remote charge caps without exceeding device-local current and power limits", () => {
+    const d = createDevice("D-CHARGE", "H-CHARGE", DEVICE_SEED, 0.8);
+    const c = base(d.id, { eventId: "CHARGE-CAP", nonce: "N-CHARGE", action: "CHARGE_CAP", powerCapW: 460, currentCapA: 6 });
+    expect(acceptCommand(d, c, 0, true).status).toBe("ACCEPTED");
+    const reading = advanceRestoration(d, 15, 90, { capW: 900, observedAt: 0 }, 60);
+    expect(reading.gridImportW).toBeLessThanOrEqual(460);
+    expect(reading.chargeCurrentA).toBeLessThanOrEqual(6);
+    expect(d.maxCurrentA).toBe(15);
+  });
   it("uses seeded transport timing and refuses fake hardware", () => {
     const a = new EmulatedTransport(DEVICE_SEED);
     const b = new EmulatedTransport(DEVICE_SEED);
