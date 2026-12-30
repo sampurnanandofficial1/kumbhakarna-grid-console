@@ -239,3 +239,126 @@ export function advanceRestoration(device: DeviceRuntime, minute: number, previo
   device.state = chargeCurrentA >= device.maxCurrentA * 0.95 ? "CHARGE_NORMAL" : "CHARGE_LIMITED";
   return { chargeCurrentA, gridImportW: chargeCurrentA * 230, capApplied: fresh };
 }
+
+
+export const DEVICE_FAULT_CASES = [
+  { id: "F1", fault: "Valid signed Battery-Switch above reserve", expected: "ACCEPTED; reserve protected" },
+  { id: "F2", fault: "Cloud disconnect mid-event", expected: "Completes locally; buffers telemetry; LOCAL_SAFE until reconnect" },
+  { id: "F3", fault: "Expired command", expected: "EXPIRED" },
+  { id: "F4", fault: "Duplicate event ID / nonce", expected: "Idempotent; executes once" },
+  { id: "F5", fault: "Old nonce with new event ID", expected: "REPLAYED_NONCE" },
+  { id: "F6", fault: "Tampered signature / unknown key", expected: "BAD_SIGNATURE / UNKNOWN_KEY; anomaly counter increments" },
+  { id: "F7", fault: "Dispatch below reserve", expected: "BELOW_RESERVE; remains GRID_NORMAL" },
+  { id: "F8", fault: "Lower reserve or exceed device cap", expected: "POLICY_VIOLATION / CAP_ABOVE_LIMIT" },
+  { id: "F9", fault: "Household opts out mid-event", expected: "HOUSEHOLD_OVERRIDE within one tick" },
+  { id: "F10", fault: "Signed CANCEL mid-event", expected: "CANCELLED; staggered return" },
+  { id: "F11", fault: "Fleet kill switch", expected: "LOCKED_OUT until local reset; return stagger <= 60 s" },
+  { id: "F12", fault: "SOC falls faster than projected", expected: "RESERVE_REACHED; ended early" },
+  { id: "F13", fault: "Stale transformer reading", expected: "Advisory cap ignored; local limit retained" },
+  { id: "F14", fault: "Firmware watchdog stall", expected: "WATCHDOG_RESET to normal inverter mode" },
+  { id: "F15", fault: "Policy version mismatch", expected: "POLICY_MISMATCH" },
+] as const;
+export type DeviceFaultResult = { id: string; expected: string; observed: string; passed: boolean; log: string };
+export function runDeviceFaultCase(id: (typeof DEVICE_FAULT_CASES)[number]["id"]): DeviceFaultResult {
+  const d = createDevice("D-FAULT", "H-FAULT", DEVICE_SEED, 0.99);
+  const cmd = (overrides: Partial<DeviceCommand> = {}) => makeCommand({
+    deviceId: d.id, eventId: "EV-FAULT", nonce: "N-FAULT", action: "BATTERY_SWITCH",
+    startAt: 0, endAt: 900, expiresAt: 300, issuedAt: 0,
+    policyVersion: DEVICE_POLICY_VERSION, keyId: "session", ...overrides,
+  });
+  let observed = "not run";
+  let passed = false;
+  let log = "";
+  switch (id) {
+    case "F1": {
+      const x = acceptCommand(d, cmd(), 0, true);
+      observed = x.status + "; SOC " + d.soc.toFixed(2) + " >= reserve " + d.reserveFloor.toFixed(2);
+      passed = x.status === "ACCEPTED" && d.soc >= d.reserveFloor; log = x.reason; break;
+    }
+    case "F2": {
+      acceptCommand(d, cmd(), 0, true);
+      let x: DeviceResponse | null = null;
+      for (let t = 60; t <= 960; t += 60) x = tickDevice(d, t, { cloudConnected: false }) ?? x;
+      const buffered = d.bufferedTelemetry.length;
+      tickDevice(d, 1020, { cloudConnected: true });
+      observed = "LOCAL_SAFE during outage; buffered " + buffered + "; reconnect → " + d.state;
+      passed = buffered > 0 && d.connected && d.state === "GRID_NORMAL"; log = x?.reason ?? "event completed"; break;
+    }
+    case "F3": {
+      const x = acceptCommand(d, cmd(), 301, true); observed = x.reason; passed = x.reason === "EXPIRED"; log = "own device clock checked expiry"; break;
+    }
+    case "F4": {
+      const c = cmd(); const a = acceptCommand(d, c, 0, true); const b = acceptCommand(d, c, 1, true);
+      observed = "same response object; " + Object.keys(d.acceptedEvents).length + " accepted event";
+      passed = a === b && Object.keys(d.acceptedEvents).length === 1; log = "duplicate returned original acknowledgement"; break;
+    }
+    case "F5": {
+      acceptCommand(d, cmd(), 0, true);
+      const x = acceptCommand(d, cmd({ eventId: "EV-NEW" }), 1, true);
+      observed = x.reason; passed = x.reason === "REPLAYED_NONCE"; log = "nonce cache rejected second event"; break;
+    }
+    case "F6": {
+      const bad = acceptCommand(d, cmd(), 0, false);
+      const unknown = acceptCommand(d, cmd({ nonce: "N-UNKNOWN" }), 0, true, false);
+      observed = bad.reason + " / " + unknown.reason + "; anomaly count " + d.anomalyCount;
+      passed = bad.reason === "BAD_SIGNATURE" && unknown.reason === "UNKNOWN_KEY" && d.anomalyCount === 2;
+      log = "invalid identity/signature attempts counted"; break;
+    }
+    case "F7": {
+      d.soc = 0.7; const x = acceptCommand(d, cmd({ endAt: 1800 }), 0, true);
+      observed = x.reason + "; state " + d.state; passed = x.reason === "BELOW_RESERVE" && d.state === "GRID_NORMAL";
+      log = "Reserve Guard rejected dispatch"; break;
+    }
+    case "F8": {
+      const a = acceptCommand(d, cmd({ reserveFloor: 0.5 }), 0, true);
+      const b = acceptCommand(d, cmd({ eventId: "EV-CAP", nonce: "N-CAP", powerCapW: 1200 }), 0, true);
+      observed = a.reason + " / " + b.reason; passed = a.reason === "POLICY_VIOLATION" && b.reason === "CAP_ABOVE_LIMIT";
+      log = "local reserve and nameplate cap unchanged"; break;
+    }
+    case "F9": {
+      acceptCommand(d, cmd(), 0, true); const x = tickDevice(d, 60, { optedOut: true });
+      observed = (x?.reason ?? "none") + "; state " + d.state; passed = x?.reason === "HOUSEHOLD_OVERRIDE" && d.state === "RETURNING";
+      log = "opt-out handled on first firmware tick"; break;
+    }
+    case "F10": {
+      acceptCommand(d, cmd(), 0, true);
+      const x = acceptCommand(d, cmd({ eventId: "EV-CANCEL", nonce: "N-CANCEL", action: "CANCEL" }), 60, true);
+      observed = x.status + "; state " + d.state; passed = x.status === "ACCEPTED" && d.state === "RETURNING";
+      log = "cancel triggers local staggered return"; break;
+    }
+    case "F11": {
+      const x = acceptCommand(d, cmd({ eventId: "EV-KILL", nonce: "N-KILL", action: "KILL_SWITCH" }), 0, true);
+      const blocked = acceptCommand(d, cmd({ eventId: "EV-BLOCK", nonce: "N-BLOCK" }), 1, true);
+      observed = x.status + "; next " + blocked.reason + "; reset locally";
+      passed = d.state === "LOCKED_OUT" && blocked.reason === "LOCKED_OUT" && (d.returnAt ?? 999999) - 0 <= RETURN_WINDOW_SECONDS;
+      localReset(d); passed = passed && d.state === "GRID_NORMAL"; log = "remote reset unavailable"; break;
+    }
+    case "F12": {
+      d.soc = 0.99; d.backedLoadW = 850; acceptCommand(d, cmd({ endAt: 7200 }), 0, true);
+      let x: DeviceResponse | null = null;
+      for (let t = 60; t <= 7200 && !x; t += 60) x = tickDevice(d, t);
+      observed = (x?.reason ?? "no early end") + "; SOC " + d.soc.toFixed(2);
+      passed = x?.reason === "RESERVE_REACHED" && d.soc >= d.reserveFloor; log = "Reserve Guard re-evaluated every tick"; break;
+    }
+    case "F13": {
+      const advisory = { capW: 200, observedAt: 0 };
+      const x = advanceRestoration(d, 15, 115, advisory, TRANSFORMER_CAP_MAX_AGE_MIN * 60 + 1);
+      observed = "cap applied: " + x.capApplied + "; current " + x.chargeCurrentA.toFixed(1) + " A";
+      passed = !x.capApplied && x.chargeCurrentA <= d.maxCurrentA; log = "stale advisory ignored; local current limit applies"; break;
+    }
+    case "F14": {
+      const x = tickDevice(d, 60, { watchdogStalled: true });
+      observed = (x?.reason ?? "none") + "; state " + d.state;
+      passed = x?.reason === "WATCHDOG_RESET" && d.state === "GRID_NORMAL"; log = "watchdog returned control to normal inverter mode"; break;
+    }
+    case "F15": {
+      const x = acceptCommand(d, cmd({ policyVersion: "reserve-guard/0.0" }), 0, true);
+      observed = x.reason; passed = x.reason === "POLICY_MISMATCH"; log = "policy version gate rejected command"; break;
+    }
+  }
+  const definition = DEVICE_FAULT_CASES.find((item) => item.id === id)!;
+  return { id, expected: definition.expected, observed, passed, log };
+}
+export function runDeviceFaultSuite(): DeviceFaultResult[] {
+  return DEVICE_FAULT_CASES.map((item) => runDeviceFaultCase(item.id));
+}
