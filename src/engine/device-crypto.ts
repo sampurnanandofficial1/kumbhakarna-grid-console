@@ -39,6 +39,6 @@ export class EmulatedTransport implements DeviceTransport {
     return { delivered: !dropped, delaySeconds, receivedAt: sequence * 60 + delaySeconds };
   }
 }
-export class HardwareTransport {
+export class HardwareTransport implements DeviceTransport {
   transmit(): never { throw new Error("not implemented: no hardware connected"); }
 }
