@@ -378,7 +378,12 @@ export function AppShell({ children }: { children: ReactNode }) {
             ))}
           </nav>
           <div className="top-actions">
-            <button ref={triggerRef} className="btn btn-primary btn-small" aria-label="Guided demo" onClick={openTour}>
+            <button
+              ref={triggerRef}
+              className="btn btn-primary btn-small"
+              aria-label="Guided demo"
+              onClick={openTour}
+            >
               <Sparkles size={14} /> Guided demo
             </button>
             <button
