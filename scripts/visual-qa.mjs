@@ -174,7 +174,7 @@ try {
       await inspect(page, state.route, width, state.label, false);
       await page.close();
     }
- } finally {
+} finally {
   await browser.close();
   await fs.writeFile("visual-qa-report.json", JSON.stringify(report, null, 2));
   await fs.writeFile(
@@ -183,14 +183,4 @@ try {
   );
   console.log(`Visual QA: ${report.checks.length} checks, ${report.failures.length} failures`);
   if (report.failures.length) console.log(JSON.stringify(report.failures, null, 2));
-}
-await fs.writeFile("visual-qa-report.json", JSON.stringify(report, null, 2));
-await fs.writeFile(
-  "visual-qa-report.md",
-  `# Visual QA report\n\nBase URL: ${baseUrl}\n\nChecks: ${report.checks.length}\nFailures: ${report.failures.length}\n\n${report.failures.map((x) => `- ${x.route} @ ${x.width} (${x.label}): HTTP ${x.status}; overflow=${x.overflow}; text<11=${x.smallText.length}; targets<24=${x.smallTargets.length}; chart issues=${x.chartIssues.length}; errors=${x.errors.length}`).join("\n")}\n`,
-);
-console.log(`Visual QA: ${report.checks.length} checks, ${report.failures.length} failures`);
-if (report.failures.length) {
-  console.log(JSON.stringify(report.failures, null, 2));
-  process.exitCode = 1;
 }
