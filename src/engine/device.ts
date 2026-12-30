@@ -110,6 +110,7 @@ export type DeviceRuntime = {
   bufferedTelemetry: DeviceTelemetry[];
   deliveredKWh: number;
   lastResponse: DeviceResponse | null;
+  lastTelemetry: DeviceTelemetry;
 };
 export type TransformerAdvisory = { capW: number; observedAt: number };
 export const DEVICE_TRANSITIONS: ReadonlyArray<{
@@ -182,6 +183,7 @@ export function createDevice(
     bufferedTelemetry: [],
     deliveredKWh: 0,
     lastResponse: null,
+    lastTelemetry: { soc, gridImportW: 0, batteryW: 0, chargeCurrentA: 0, state: "GRID_NORMAL" },
   };
 }
 export function buildEmulatedFleet(dt: DT, seed = DEVICE_SEED): DeviceRuntime[] {
@@ -258,9 +260,10 @@ function response(
     reason,
     at: now,
     firmwareVersion: DEVICE_FIRMWARE_VERSION,
-    telemetry: telemetry(device),
+    telemetry: telemetry(device, device.lastTelemetry.gridImportW, device.lastTelemetry.batteryW, device.lastTelemetry.chargeCurrentA),
     deliveredKWh: Number(device.deliveredKWh.toFixed(4)),
   };
+  device.lastTelemetry = value.telemetry;
   device.lastResponse = value;
   return value;
 }
@@ -330,6 +333,7 @@ export function acceptCommand(
       ...(command.currentCapA !== undefined ? { currentCapA: command.currentCapA } : {}),
     };
     transitionDevice(device, "VALID_BATTERY_SWITCH");
+    device.lastTelemetry = telemetry(device);
   } else if (command.action === "KILL_SWITCH") {
     device.lockedOut = true;
     device.event = null;
@@ -490,6 +494,8 @@ export function setHouseholdOptOut(
 }
 export function localReset(device: DeviceRuntime): void {
   device.lockedOut = false;
+  device.rateLimited = false;
+  device.anomalyCount = 0;
   device.event = null;
   device.returnAt = null;
   transitionDevice(device, "LOCAL_RESET");
