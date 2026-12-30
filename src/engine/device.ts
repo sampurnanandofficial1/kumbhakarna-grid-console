@@ -322,7 +322,7 @@ export function runDeviceFaultCase(id: (typeof DEVICE_FAULT_CASES)[number]["id"]
     }
     case "F10": {
       acceptCommand(d, cmd(), 0, true);
-      const x = acceptCommand(d, cmd({ nonce: "N-CANCEL", action: "CANCEL" }), 60, true);
+      const x = acceptCommand(d, cmd({ nonce: "N-CANCEL", action: "CANCEL", startAt: 60, issuedAt: 60 }), 60, true);
       observed = x.status + "; state " + d.state; passed = x.status === "ACCEPTED" && d.state === "RETURNING";
       log = "cancel triggers local staggered return"; break;
     }
