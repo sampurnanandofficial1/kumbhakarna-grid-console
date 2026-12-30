@@ -30,7 +30,7 @@ import { reference } from "../../data/reference";
 import { Link } from "@tanstack/react-router";
 import evidence from "../../data/m1-evidence.json";
 import { validationRows } from "../../engine/reconciliation";
-import { AggregatorPositioning } from "./positioning";
+import { AggregatorPositioning } from "./positioning";\nimport { ProofLab } from "./proof-lab";
 import { FLEX_PF_DISCLOSURE } from "../../data/positioning";
 import { PARAMS, type StrategyKey } from "../../engine/params";
 import {
@@ -71,7 +71,7 @@ import {
   ProvenanceBadge,
 } from "./ui";
 
-type PageId = "restoration" | "scenarios" | "flex" | "household" | "console" | "economics";
+type PageId = "restoration" | "scenarios" | "flex" | "household" | "console" | "economics" | "proof";
 const money = (v: number) =>
   "₹" +
   new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 }).format(Number.isFinite(v) ? v : 0);
