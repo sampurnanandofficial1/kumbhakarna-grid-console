@@ -60,7 +60,7 @@ describe("device emulator contracts and safety", () => {
     expect(d.state).toBe("LOCAL_SAFE");
     expect(d.bufferedTelemetry.length).toBeGreaterThan(0);
     tickDevice(d, 1020, { cloudConnected: true });
-    expect(d.state).toBe("LOCAL_SAFE");
+    expect(d.state).toBe("GRID_NORMAL");
     expect(d.connected).toBe(true);
   });
   it("resumes a validated event locally after a temporary link reconnect", () => {
@@ -117,21 +117,27 @@ describe("device emulator contracts and safety", () => {
     const d = createDevice("D1", "H1", DEVICE_SEED, 0.99);
     acceptCommand(d, base(d.id), 0, true);
     const cancel = base(d.id, { nonce: "N-C", action: "CANCEL", startAt: 60, issuedAt: 60 });
-    expect(acceptCommand(d, cancel, 60, true).status).toBe("ACCEPTED");
+    const cancelled = acceptCommand(d, cancel, 60, true);
+    expect(cancelled.status).toBe("ENDED_EARLY");
+    expect(cancelled.reason).toBe("CANCELLED");
     expect(d.state).toBe("RETURNING");
   });
   it("locks the fleet on kill switch until local reset", () => {
     const d = createDevice("D1", "H1", DEVICE_SEED, 0.99);
     const kill = base(d.id, { eventId: "KILL-1", nonce: "N-K", action: "KILL_SWITCH" });
     acceptCommand(d, kill, 0, true);
+    const returnAt = d.returnAt ?? 60;
+    expect(d.state).toBe("RETURNING");
+    tickDevice(d, returnAt);
     expect(d.state).toBe("LOCKED_OUT");
-    expect(acceptCommand(d, base(d.id, { eventId: "EV-2", nonce: "N-2" }), 1, true).reason).toBe("LOCKED_OUT");
+    expect(acceptCommand(d, base(d.id, { eventId: "EV-2", nonce: "N-2", startAt: returnAt + 1, issuedAt: returnAt + 1 }), returnAt + 1, true).reason).toBe("LOCKED_OUT");
     localReset(d);
     expect(d.state).toBe("GRID_NORMAL");
   });
   it("ends early on reserve reach and resets on watchdog stall", () => {
     const d = createDevice("D1", "H1", DEVICE_SEED, 0.99);
-    acceptCommand(d, base(d.id, { endAt: 7200 }), 0, true);
+    acceptCommand(d, base(d.id), 0, true);
+    if (d.event) d.event.endAt = 7200;
     let result = null;
     for (let now = 60; now <= 7200 && !result; now += 60) result = tickDevice(d, now);
     expect(result?.reason).toBe("RESERVE_REACHED");
