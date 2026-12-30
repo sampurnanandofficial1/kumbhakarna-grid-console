@@ -13,7 +13,7 @@ import { hydrateDemoStore, resetDemoStore, setDemoState, useDemoStore } from "..
 import type { Provenance } from "../../data/reference";
 
 type PageSlug =
-  "restoration" | "scenarios" | "flex" | "household" | "console" | "economics" | "method";
+  "restoration" | "scenarios" | "flex" | "household" | "console" | "economics" | "method" | "proof";
 function InternalLink({
   href,
   label,
@@ -45,7 +45,7 @@ const nav = [
   ["/household", "Household App"],
   ["/console", "DISCOM Console"],
   ["/economics", "Business Case"],
-  ["/method", "Method & Evidence"],
+  ["/method", "Method & Evidence"],\n  ["/proof", "Proof Lab"],
 ] as const;
 
 export function ClientOnly({
