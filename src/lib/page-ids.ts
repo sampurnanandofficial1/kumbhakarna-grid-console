@@ -5,7 +5,8 @@ export const PAGE_LABELS = {
   household: "Household App",
   console: "DISCOM Console",
   economics: "Business Case",
-  method: "Method & Evidence",\n  proof: "Proof Lab",
+  method: "Method & Evidence",
+  proof: "Proof Lab",
 } as const;
 
 export type PageId = keyof typeof PAGE_LABELS;
