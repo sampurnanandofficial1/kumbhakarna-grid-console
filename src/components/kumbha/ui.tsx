@@ -45,7 +45,8 @@ const nav = [
   ["/household", "Household App"],
   ["/console", "DISCOM Console"],
   ["/economics", "Business Case"],
-  ["/method", "Method & Evidence"],\n  ["/proof", "Proof Lab"],
+  ["/method", "Method & Evidence"],
+  ["/proof", "Proof Lab"],
 ] as const;
 
 export function ClientOnly({
