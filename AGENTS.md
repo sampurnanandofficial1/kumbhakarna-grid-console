@@ -21,7 +21,7 @@ A frontend-only prototype for Project Kumbhakarna. It demonstrates:
 - Only permitted network request: Open-Meteo forecast API, client-side, 6-second timeout, visible LIVE or MODELLED fallback badge. All other features must work offline.
 - No Web Workers. Chunk long jobs and yield to the UI with progress/cancel controls.
 - All random values must come from seeded mulberry32; same seed and inputs must reproduce the same result.
-- Every number must carry a provenance label: PUBLISHED, TEAM MODEL, SIMULATED, ILLUSTRATIVE, LIVE or EMULATED. MEASURED is reserved for independently verified hardware/field evidence and must not be used until such evidence exists. Never present model outputs as field results or sourced facts. EMULATED means device-emulator logic/contracts running in software without hardware validation.
+- Every number must carry a provenance label: PUBLISHED, TEAM MODEL, SIMULATED, ILLUSTRATIVE, LIVE or EMULATED. verified hardware/field provenance is reserved for independently verified hardware/field evidence and must not be used until such evidence exists. Never present model outputs as field results or sourced facts. EMULATED means device-emulator logic/contracts running in software without hardware validation.
 - Persistent banner: “Prototype · simulated data · not connected to real devices or utility systems”.
 - Schneider Electric logo is permitted only as hackathon credit in the header/footer. Do not use IIM Lucknow, DISCOM or OEM logos; use text credit only for those entities.
 - No personal data, real device connection or utility-system connection.
@@ -34,7 +34,7 @@ A frontend-only prototype for Project Kumbhakarna. It demonstrates:
 - Charger staggering addresses restoration rebound; battery-switch relief addresses the evening ramp.
 - Measure rebound; deferred recharge must not create a synchronised return to grid.
 - Gate 0 requires OEM model-by-model confirmation of telemetry, charge-current control, forced battery mode (if used), latency, fallback, BMS, warranty, BIS and cybersecurity.
-- Label all team-report results as TEAM MODEL and live engine output as SIMULATED. Device emulator output is EMULATED, not hardware validated. MEASURED remains unused. Field performance remains TO VALIDATE until a pilot.
+- Label all team-report results as TEAM MODEL and live engine output as SIMULATED. Device emulator output is EMULATED, not hardware validated. verified hardware/field provenance remains unused. Field performance remains TO VALIDATE until a pilot.
 
 ## Design
 - Light, white/green, responsive from 360px to 1440px.
