@@ -137,6 +137,7 @@ export const DEVICE_TRANSITIONS: ReadonlyArray<{
   { from: "EVENT_ARMED", event: "KILL_SWITCH", to: "RETURNING" },
   { from: "GRID_NORMAL", event: "KILL_SWITCH", to: "RETURNING" },
   { from: "CHARGE_LIMITED", event: "KILL_SWITCH", to: "RETURNING" },
+  { from: "CHARGE_NORMAL", event: "KILL_SWITCH", to: "RETURNING" },
   { from: "LOCKED_OUT", event: "LOCAL_RESET", to: "GRID_NORMAL" },
   { from: "BATTERY_SWITCH", event: "WATCHDOG", to: "GRID_NORMAL" },
   { from: "GRID_NORMAL", event: "WATCHDOG", to: "GRID_NORMAL" },
@@ -812,7 +813,7 @@ export function scheduleFleetKillSwitch(devices: DeviceRuntime[], now: number): 
   ordered.forEach((device, index) => {
     device.lockedOut = true;
     device.event = null;
-    device.state = "RETURNING";
+    transitionDevice(device, "KILL_SWITCH");
     device.returnAt = now + Math.min(RETURN_WINDOW_SECONDS, Math.floor(index / maxPerTick) + 1);
   });
   return devices;
