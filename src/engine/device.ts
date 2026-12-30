@@ -87,18 +87,18 @@ export const DEVICE_TRANSITIONS: ReadonlyArray<{ from: DeviceState; event: strin
   { from: "ON_BATTERY_OUTAGE", event: "SUPPLY_RESTORED", to: "RESTORE_WAIT" },
   { from: "RESTORE_WAIT", event: "JITTER_ELAPSED", to: "CHARGE_LIMITED" },
   { from: "CHARGE_LIMITED", event: "RAMP_COMPLETE", to: "CHARGE_NORMAL" },
-  { from: "GRID_NORMAL", event: "VALID_BATTERY_SWITCH", to: "EVENT_ARMED" },
+  { from: "GRID_NORMAL", event: "VALID_BATTERY_SWITCH", to: "EVENT_ARMED" },\n  { from: "GRID_NORMAL", event: "CHARGE_CAP", to: "CHARGE_LIMITED" },\n  { from: "CHARGE_LIMITED", event: "CHARGE_COMPLETE", to: "CHARGE_NORMAL" },
   { from: "EVENT_ARMED", event: "START_AT", to: "BATTERY_SWITCH" },
   { from: "BATTERY_SWITCH", event: "END_OR_CANCEL", to: "RETURNING" },
   { from: "BATTERY_SWITCH", event: "RESERVE_REACHED", to: "RETURNING" },
   { from: "RETURNING", event: "JITTER_ELAPSED", to: "GRID_NORMAL" },
-  { from: "GRID_NORMAL", event: "CLOUD_LOST", to: "LOCAL_SAFE" },
+  { from: "GRID_NORMAL", event: "CLOUD_LOST", to: "LOCAL_SAFE" },\n  { from: "LOCAL_SAFE", event: "CLOUD_RESTORED", to: "GRID_NORMAL" },
   { from: "LOCAL_SAFE", event: "CLOUD_RESTORED", to: "GRID_NORMAL" },
   { from: "BATTERY_SWITCH", event: "KILL_SWITCH", to: "LOCKED_OUT" },
   { from: "LOCKED_OUT", event: "LOCAL_RESET", to: "GRID_NORMAL" },
   { from: "BATTERY_SWITCH", event: "WATCHDOG", to: "GRID_NORMAL" },
 ];
-export function createDevice(id: string, homeId: string, seed = DEVICE_SEED, soc = 0.92): DeviceRuntime {
+export function transitionDevice(device: DeviceRuntime, event: string): boolean {\n  const transition = DEVICE_TRANSITIONS.find((item) => item.from === device.state && item.event === event);\n  if (!transition) return false;\n  device.state = transition.to;\n  return true;\n}\nexport function createDevice(id: string, homeId: string, seed = DEVICE_SEED, soc = 0.92): DeviceRuntime {
   const r = mulberry32(hashSeed("device:" + seed + ":" + id));
   return {
     id, homeId, state: "GRID_NORMAL", soc, reserveFloor: 0.65, minSoc: 0.65,
@@ -157,15 +157,15 @@ export function acceptCommand(device: DeviceRuntime, command: DeviceCommand, now
     const guard = reserveGuard(device.soc, device.backedLoadW / 1000, 1, 1, (command.endAt - now) / 60, device.reserveFloor, 1);
     if (!guard.eligible) return response(device, command.eventId, "REJECTED", "BELOW_RESERVE", now);
     device.event = { eventId: command.eventId, startAt: command.startAt, endAt: command.endAt, powerCapW: command.powerCapW, currentCapA: command.currentCapA };
-    device.state = "EVENT_ARMED";
+    transitionDevice(device, "VALID_BATTERY_SWITCH");
   } else if (command.action === "KILL_SWITCH") {
     device.lockedOut = true; device.state = "LOCKED_OUT"; device.event = null;
     device.returnAt = now + 1 + Math.floor((hashSeed(device.id) % 59000) / 1000);
   } else if (command.action === "CANCEL") {
-    device.event = null; device.state = "RETURNING";
+    device.event = null; transitionDevice(device, "END_OR_CANCEL");
     device.returnAt = now + 1 + Math.floor(hashSeed(device.id + command.nonce) % 59000);
   } else if (command.action === "CHARGE_CAP") {
-    device.state = "CHARGE_LIMITED";
+    transitionDevice(device, "CHARGE_CAP");
   }
   device.seenNonces.push(command.nonce);
   if (device.seenNonces.length > 128) device.seenNonces.shift();
@@ -176,24 +176,24 @@ export function acceptCommand(device: DeviceRuntime, command: DeviceCommand, now
 export function tickDevice(device: DeviceRuntime, now: number, options: { cloudConnected?: boolean; optedOut?: boolean; watchdogStalled?: boolean; transformerAdvisory?: TransformerAdvisory } = {}): DeviceResponse | null {
   if (options.optedOut) device.optedOut = true;
   if (options.watchdogStalled) {
-    device.event = null; device.state = "GRID_NORMAL"; device.returnAt = null;
+    device.event = null; transitionDevice(device, "WATCHDOG"); device.returnAt = null;
     return response(device, device.lastResponse?.eventId ?? "WATCHDOG", "ENDED_EARLY", "WATCHDOG_RESET", now);
   }
   if (options.cloudConnected === false) device.connected = false;
   if (options.cloudConnected === true && !device.connected) {
-    device.connected = true; device.state = device.lockedOut ? "LOCKED_OUT" : device.event ? (now >= device.event.startAt ? "BATTERY_SWITCH" : "EVENT_ARMED") : "GRID_NORMAL";
+    device.connected = true;\n    if (device.event) device.state = now >= device.event.startAt ? "BATTERY_SWITCH" : "EVENT_ARMED";\n    else if (device.state === "LOCAL_SAFE") transitionDevice(device, "CLOUD_RESTORED");
     device.bufferedTelemetry.length = 0;
   }
-  if (device.event && device.state === "EVENT_ARMED" && now >= device.event.startAt) device.state = "BATTERY_SWITCH";
+  if (device.event && device.state === "EVENT_ARMED" && now >= device.event.startAt) transitionDevice(device, "START_AT");
   if (device.event && device.state === "BATTERY_SWITCH") {
     if (device.optedOut) {
-      device.event = null; device.state = "RETURNING"; device.returnAt = now + 1 + (hashSeed(device.id) % 59000) / 1000;
+      device.event = null; transitionDevice(device, "END_OR_CANCEL"); device.returnAt = now + 1 + (hashSeed(device.id) % 59000) / 1000;
       return response(device, device.lastResponse?.eventId ?? "EVENT", "ENDED_EARLY", "HOUSEHOLD_OVERRIDE", now);
     }
     const remainingMin = Math.max(0, (device.event.endAt - now) / 60);
     const guard = reserveGuard(device.soc, device.backedLoadW / 1000, 1, 1, remainingMin, device.reserveFloor, 1);
     if (!guard.eligible) {
-      device.event = null; device.state = "RETURNING"; device.returnAt = now + 1 + (hashSeed(device.id) % 59000) / 1000;
+      device.event = null; transitionDevice(device, "RESERVE_REACHED"); device.returnAt = now + 1 + (hashSeed(device.id) % 59000) / 1000;
       return response(device, device.lastResponse?.eventId ?? "EVENT", "ENDED_EARLY", "RESERVE_REACHED", now);
     }
     const used = (device.backedLoadW / 1000) * (SIM_TICK_SECONDS / 3600) / (0.85 * 1.8);
@@ -210,10 +210,10 @@ export function tickDevice(device: DeviceRuntime, now: number, options: { cloudC
     return response(device, device.event.eventId, "ACCEPTED", "OK", now);
   }
   if (device.state === "RETURNING" && device.returnAt !== null && now >= device.returnAt) {
-    device.state = device.lockedOut ? "LOCKED_OUT" : device.connected ? "GRID_NORMAL" : "LOCAL_SAFE";
+    transitionDevice(device, device.lockedOut ? "LOCKOUT_TIMER" : device.connected ? "STAGGERED_RETURN" : "LINK_LOST_RETURN");
     device.returnAt = null;
   }
-  if (!device.connected && !device.event && device.state !== "LOCKED_OUT") device.state = "LOCAL_SAFE";
+  if (!device.connected && !device.event && device.state === "GRID_NORMAL") transitionDevice(device, "CLOUD_LOST");
   if (options.transformerAdvisory && now - options.transformerAdvisory.observedAt > TRANSFORMER_CAP_MAX_AGE_MIN * 60) {
     // Stale cloud advice is ignored; device-local current limits remain authoritative.
   }
@@ -224,11 +224,11 @@ export function setHouseholdOptOut(device: DeviceRuntime, optedOut: boolean, now
   return optedOut ? tickDevice(device, now, { optedOut: true }) : null;
 }
 export function localReset(device: DeviceRuntime): void {
-  device.lockedOut = false; device.event = null; device.returnAt = null; device.state = "GRID_NORMAL";
+  device.lockedOut = false; device.event = null; device.returnAt = null; transitionDevice(device, "LOCAL_RESET");
   device.optedOut = false;
 }
-export function applyOutage(device: DeviceRuntime): void { device.state = "ON_BATTERY_OUTAGE"; }
-export function applyRestoration(device: DeviceRuntime): void { if (device.state === "ON_BATTERY_OUTAGE") device.state = "RESTORE_WAIT"; }
+export function applyOutage(device: DeviceRuntime): void { transitionDevice(device, "OUTAGE"); }
+export function applyRestoration(device: DeviceRuntime): void { if (device.state === "ON_BATTERY_OUTAGE") transitionDevice(device, "SUPPLY_RESTORED"); }
 export function advanceRestoration(device: DeviceRuntime, minute: number, previousTransformerLoadPct: number, advisory?: TransformerAdvisory, now = minute * 60): { chargeCurrentA: number; gridImportW: number; capApplied: boolean } {
   const fresh = advisory !== undefined && now - advisory.observedAt <= TRANSFORMER_CAP_MAX_AGE_MIN * 60;
   const cap = fresh ? advisory.capW : device.maxPowerW;
@@ -236,7 +236,7 @@ export function advanceRestoration(device: DeviceRuntime, minute: number, previo
   const fraction = chargerFraction(h, minute, device.soc, "SMART_DT_AWARE", previousTransformerLoadPct);
   const chargeCurrentA = Math.min(device.maxCurrentA, device.maxCurrentA * fraction, (cap / 230));
   device.soc = Math.min(0.995, device.soc + (chargeCurrentA * 230 * 0.88 / 1000) / 60 / 1.8);
-  device.state = chargeCurrentA >= device.maxCurrentA * 0.95 ? "CHARGE_NORMAL" : "CHARGE_LIMITED";
+  if (chargeCurrentA >= device.maxCurrentA * 0.95) transitionDevice(device, "CHARGE_COMPLETE");\n  else if (device.state === "RESTORE_WAIT" || device.state === "GRID_NORMAL") transitionDevice(device, "JITTER_ELAPSED");
   return { chargeCurrentA, gridImportW: chargeCurrentA * 230, capApplied: fresh };
 }
 
