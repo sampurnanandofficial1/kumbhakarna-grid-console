@@ -146,7 +146,8 @@ export function commandIsWellFormed(command: DeviceCommand): boolean {
     !!command.deviceId && !!command.eventId && !!command.nonce && !!command.keyId &&
     Number.isFinite(command.issuedAt) && Number.isFinite(command.startAt) &&
     Number.isFinite(command.endAt) && Number.isFinite(command.expiresAt) &&
-    command.endAt > command.startAt && command.expiresAt >= command.issuedAt &&
+    ["BATTERY_SWITCH", "CHARGE_CAP", "CANCEL", "KILL_SWITCH"].includes(command.action) &&
+    command.endAt > command.startAt && command.expiresAt >= command.issuedAt && command.expiresAt >= command.startAt &&
     (command.powerCapW === undefined || (Number.isFinite(command.powerCapW) && command.powerCapW > 0)) &&
     (command.currentCapA === undefined || (Number.isFinite(command.currentCapA) && command.currentCapA > 0));
 }
