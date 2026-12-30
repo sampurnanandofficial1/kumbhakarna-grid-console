@@ -29,8 +29,10 @@ describe("responsive and accessibility contracts", () => {
   });
 
   it("keeps navigation and chart surfaces constrained to their containers", () => {
-    expect(css).toContain(".mobile-nav[aria-label=\"Mobile primary navigation\"]");
-    expect(css).toContain(".chart-wrap,.proof-chart,.table-wrap,.table-scroll{min-width:0;max-width:100%}");
+    expect(css).toContain('.mobile-nav[aria-label="Mobile primary navigation"]');
+    expect(css).toContain(
+      ".chart-wrap,.proof-chart,.table-wrap,.table-scroll{min-width:0;max-width:100%}",
+    );
     expect(css).toContain("max-width:100%");
   });
 });

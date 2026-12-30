@@ -395,7 +395,11 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </header>
         {menu && (
-          <nav className="mobile-nav" id="mobile-primary-navigation" aria-label="Mobile primary navigation">
+          <nav
+            className="mobile-nav"
+            id="mobile-primary-navigation"
+            aria-label="Mobile primary navigation"
+          >
             {nav.map(([href, label]) => (
               <InternalLink
                 key={href}
