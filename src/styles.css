@@ -176,3 +176,11 @@ svg text{fill:#5E6B63}
 .proof-gaps{margin:0;padding-left:18px;color:#52645a;font-size:12px;line-height:1.8}
 @media(max-width:900px){.proof-status-grid,.proof-two-col{grid-template-columns:1fr 1fr}}
 @media(max-width:620px){.proof-status-grid,.proof-two-col{grid-template-columns:minmax(0,1fr)}.proof-state-grid{grid-template-columns:1fr}.proof-chart{height:190px}.proof-actions .btn{font-size:11px;padding:8px 10px}}
+
+.proof-state-grid>div.active{border-color:#009E4D;background:#eaf6ed;box-shadow:inset 3px 0 #009E4D}
+.proof-state-diagram{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.proof-state-diagram>div{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:7px;padding:9px;border:1px solid #e2ece4;border-radius:9px;background:#f7faf8;font-size:10px}
+.proof-state-diagram>div.active{border-color:#009E4D;background:#eaf6ed;box-shadow:inset 3px 0 #009E4D}
+.proof-state-diagram span{overflow-wrap:anywhere;font-weight:800;color:#245b38}
+.proof-state-diagram small{text-align:center;color:#65766b;font-size:9px}
+@media(max-width:620px){.proof-state-diagram{grid-template-columns:1fr}}
