@@ -26,7 +26,7 @@ export async function verifyDeviceCommand(command: DeviceCommand, publicKey: Cry
   const signature = new Uint8Array(command.signature.match(/.{2}/g)?.map((x) => Number.parseInt(x, 16)) ?? []);
   return subtle.verify({ name: "ECDSA", hash: "SHA-256" }, publicKey, signature, bytes);
 }
-export class EmulatedTransport {
+export interface DeviceTransport {\n  transmit(sequence: number): { delivered: boolean; delaySeconds: number; receivedAt: number };\n}\nexport class EmulatedTransport implements DeviceTransport {
   constructor(private readonly seed = 2026, private readonly delaySeconds = 1, private readonly dropRate = 0.02) {}
   transmit(sequence: number): { delivered: boolean; delaySeconds: number; receivedAt: number } {
     let value = (this.seed ^ Math.imul(sequence + 1, 0x45d9f3b)) >>> 0;
