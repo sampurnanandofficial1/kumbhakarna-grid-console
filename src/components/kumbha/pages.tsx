@@ -54,8 +54,8 @@ const stats = reference.problemStats as Array<{
 const claim = {
   ...reference.claimLadder,
   modelled: [
-    `SIMULATED · ${Math.round(evidence.baseReduction)}% base-case overload-energy reduction`,
-    `SIMULATED · ${evidence.scenarios.find((row) => row.runs === 20)?.median.toFixed(2)}% median reduction across 81 scenarios (20 runs/cell)`,
+    `SIMULATED · ${evidence.baseReduction.toFixed(2)}% base-case overload-energy reduction`,
+    `SIMULATED · ${evidence.scenarios.find((row) => row.runs === 4)?.median.toFixed(2)}% median reduction across 81 scenarios (4 runs/cell; 20-run sensitivity: ${evidence.scenarios.find((row) => row.runs === 20)?.median.toFixed(2)}%)`,
     "SIMULATED · Firm P90 9.02 / 14.46 / 21.15 kVA at 25 / 40 / 60% enrolment",
     "SIMULATED · 28/30 base-cell metrics within indicative team-model tolerance; two Review rows",
     "SIMULATED · Deferred recharge reduces rebound; energy is not eliminated",
