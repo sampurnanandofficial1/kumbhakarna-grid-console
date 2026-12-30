@@ -9,7 +9,7 @@ export const DEVICE_POLICY_VERSION = "reserve-guard/1.0";
 export const DEVICE_FIRMWARE_VERSION = "emulator-fw/1.0";
 export const DEVICE_SEED = 2026;
 export const TRANSFORMER_CAP_MAX_AGE_MIN = 5;
-export const MAX_RETURN_SHARE_PER_TICK = 0.2;
+export const MAX_RETURN_SHARE_PER_TICK = 0.2;\nexport const MAX_SIGNATURE_FAILURES = 5;
 export const RETURN_WINDOW_SECONDS = 60;
 export const SIM_TICK_SECONDS = 60;
 
@@ -142,13 +142,13 @@ function response(device: DeviceRuntime, eventId: string, status: DeviceResponse
 export function acceptCommand(device: DeviceRuntime, command: DeviceCommand, now: number, signatureValid: boolean, keyKnown = true): DeviceResponse {
   if (!commandIsWellFormed(command)) return response(device, command.eventId || "UNKNOWN", "REJECTED", "MALFORMED", now);
   if (command.deviceId !== device.id) return response(device, command.eventId, "REJECTED", "WRONG_DEVICE", now);
-  if (device.acceptedEvents[command.eventId]) return device.acceptedEvents[command.eventId]!;
+  if (device.rateLimited) return response(device, command.eventId, "REJECTED", "BAD_SIGNATURE", now);\n  if (command.action !== "CANCEL" && command.action !== "KILL_SWITCH" && device.acceptedEvents[command.eventId]) return device.acceptedEvents[command.eventId]!;
   if (device.seenNonces.includes(command.nonce)) return response(device, command.eventId, "REJECTED", "REPLAYED_NONCE", now);
   if (!keyKnown) { device.anomalyCount++; return response(device, command.eventId, "REJECTED", "UNKNOWN_KEY", now); }
   if (!signatureValid) { device.anomalyCount++; return response(device, command.eventId, "REJECTED", "BAD_SIGNATURE", now); }
   if (command.issuedAt > now || command.expiresAt < now || command.startAt < now) return response(device, command.eventId, "REJECTED", "EXPIRED", now);
   if (command.policyVersion !== DEVICE_POLICY_VERSION) return response(device, command.eventId, "REJECTED", "POLICY_MISMATCH", now);
-  if (device.lockedOut || device.state === "LOCKED_OUT") return response(device, command.eventId, "REJECTED", "LOCKED_OUT", now);
+  if (device.lockedOut || device.state === "LOCKED_OUT") return response(device, command.eventId, "REJECTED", "LOCKED_OUT", now);\n  if (!device.connected || device.state === "LOCAL_SAFE") return response(device, command.eventId, "REJECTED", "POLICY_VIOLATION", now);
   if (device.optedOut) return response(device, command.eventId, "REJECTED", "HOUSEHOLD_OPTED_OUT", now);
   if (command.reserveFloor !== undefined && command.reserveFloor < device.reserveFloor) return response(device, command.eventId, "REJECTED", "POLICY_VIOLATION", now);
   if (command.powerCapW !== undefined && command.powerCapW > device.maxPowerW) return response(device, command.eventId, "REJECTED", "CAP_ABOVE_LIMIT", now);
@@ -322,7 +322,7 @@ export function runDeviceFaultCase(id: (typeof DEVICE_FAULT_CASES)[number]["id"]
     }
     case "F10": {
       acceptCommand(d, cmd(), 0, true);
-      const x = acceptCommand(d, cmd({ eventId: "EV-CANCEL", nonce: "N-CANCEL", action: "CANCEL" }), 60, true);
+      const x = acceptCommand(d, cmd({ nonce: "N-CANCEL", action: "CANCEL" }), 60, true);
       observed = x.status + "; state " + d.state; passed = x.status === "ACCEPTED" && d.state === "RETURNING";
       log = "cancel triggers local staggered return"; break;
     }
@@ -361,4 +361,16 @@ export function runDeviceFaultCase(id: (typeof DEVICE_FAULT_CASES)[number]["id"]
 }
 export function runDeviceFaultSuite(): DeviceFaultResult[] {
   return DEVICE_FAULT_CASES.map((item) => runDeviceFaultCase(item.id));
+}
+
+export function scheduleFleetKillSwitch(devices: DeviceRuntime[], now: number): DeviceRuntime[] {
+  const ordered = [...devices].sort((a, b) => hashSeed(a.id) - hashSeed(b.id));
+  const maxPerTick = Math.max(1, Math.floor(devices.length * MAX_RETURN_SHARE_PER_TICK));
+  ordered.forEach((device, index) => {
+    device.lockedOut = true;
+    device.event = null;
+    device.state = "RETURNING";
+    device.returnAt = now + Math.floor(index / maxPerTick) + 1;
+  });
+  return devices;
 }
