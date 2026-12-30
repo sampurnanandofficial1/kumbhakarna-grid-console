@@ -6,6 +6,7 @@ import {
   makeCommand,
   tickDevice,
   localReset,
+  advanceRestoration,
   DEVICE_POLICY_VERSION,
   DEVICE_SEED,
   DEVICE_TRANSITIONS,
