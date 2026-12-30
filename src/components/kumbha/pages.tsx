@@ -51,14 +51,17 @@ const stats = reference.problemStats as Array<{
   provenance: "PUBLISHED" | "TEAM MODEL";
   sources: string[];
 }>;
-const claim = { ...reference.claimLadder, modelled: [
-  `SIMULATED · ${Math.round(evidence.baseReduction)}% base-case overload-energy reduction`,
-  `SIMULATED · ${evidence.scenarios.find(row => row.runs === 20)?.median.toFixed(2)}% median reduction across 81 scenarios (20 runs/cell)`,
-  "SIMULATED · Firm P90 9.02 / 14.46 / 21.15 kVA at 25 / 40 / 60% enrolment",
-  "SIMULATED · 28/30 base-cell metrics within indicative team-model tolerance; two Review rows",
-  "SIMULATED · Deferred recharge reduces rebound; energy is not eliminated",
-  "SIMULATED · Programme economics; no approved tariff or field benefit",
-] };
+const claim = {
+  ...reference.claimLadder,
+  modelled: [
+    `SIMULATED · ${Math.round(evidence.baseReduction)}% base-case overload-energy reduction`,
+    `SIMULATED · ${evidence.scenarios.find((row) => row.runs === 20)?.median.toFixed(2)}% median reduction across 81 scenarios (20 runs/cell)`,
+    "SIMULATED · Firm P90 9.02 / 14.46 / 21.15 kVA at 25 / 40 / 60% enrolment",
+    "SIMULATED · 28/30 base-cell metrics within indicative team-model tolerance; two Review rows",
+    "SIMULATED · Deferred recharge reduces rebound; energy is not eliminated",
+    "SIMULATED · Programme economics; no approved tariff or field benefit",
+  ],
+};
 const team = reference.team as { members: Array<{ name: string; lines: string[] }> };
 const base = reference.calibrationTargets.baseCell as Array<{
   strategy: string;
@@ -88,7 +91,8 @@ function Overview() {
           <p>
             Kumbhakarna coordinates the charger and transfer switch already inside compatible home
             inverters in this simulation to explore restoration protection and short
-            behind-the-meter flexible demand (no export) — without new batteries, export or compromising household backup.
+            behind-the-meter flexible demand (no export) — without new batteries, export or
+            compromising household backup.
           </p>
           <div className="hero-actions">
             <button className="btn btn-primary" onClick={startGuidedDemo}>
@@ -232,7 +236,8 @@ function Overview() {
           </div>
           <ProvenanceBadge kind="SIMULATED" source="seed 2026 · 60 runs" />
         </div>
-        <ChartCard height={250}
+        <ChartCard
+          height={250}
           title="Simulated restoration profile"
           subtitle="Mean transformer loading · 250 kVA nameplate · 5-minute samples"
           provenance="SIMULATED"

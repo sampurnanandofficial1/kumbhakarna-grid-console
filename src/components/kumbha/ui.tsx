@@ -1,4 +1,12 @@
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode, type CSSProperties } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+  type CSSProperties,
+} from "react";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { Activity, Bolt, ChevronRight, Menu, RotateCcw, Sparkles, X } from "lucide-react";
 import { hydrateDemoStore, resetDemoStore, setDemoState, useDemoStore } from "../../lib/demo-store";
@@ -123,7 +131,9 @@ export function ChartCard({
         </div>
         <ProvenanceBadge kind={provenance} />
       </div>
-      <div className="chart-wrap" style={{ "--chart-h": `${height}px` } as CSSProperties}>{children}</div>
+      <div className="chart-wrap" style={{ "--chart-h": `${height}px` } as CSSProperties}>
+        {children}
+      </div>
       {summary && <p className="chart-summary">{summary}</p>}
     </section>
   );
@@ -509,11 +519,26 @@ export function EmptyState({ title, body }: { title: string; body: string }) {
 export function ProvenanceLegend() {
   return (
     <div className="provenance-legend">
-      {(["PUBLISHED", "TEAM MODEL", "SIMULATED", "ILLUSTRATIVE", "LIVE", "EMULATED", "MEASURED"] as Provenance[]).map(
-        (k) => (
-          <span key={k}><ProvenanceBadge kind={k} />{k === "EMULATED" ? " Local device emulator" : k === "MEASURED" ? " Reserved · not used for current evidence" : ""}</span>
-        ),
-      )}
+      {(
+        [
+          "PUBLISHED",
+          "TEAM MODEL",
+          "SIMULATED",
+          "ILLUSTRATIVE",
+          "LIVE",
+          "EMULATED",
+          "MEASURED",
+        ] as Provenance[]
+      ).map((k) => (
+        <span key={k}>
+          <ProvenanceBadge kind={k} />
+          {k === "EMULATED"
+            ? " Local device emulator"
+            : k === "MEASURED"
+              ? " Reserved · not used for current evidence"
+              : ""}
+        </span>
+      ))}
     </div>
   );
 }

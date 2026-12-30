@@ -23,8 +23,16 @@ export function validationRows(result: RestorationResult) {
       const engine = row[key];
       const teamModel = target[key];
       const tolerance = fixedTolerance || Math.max(1, Math.abs(teamModel) * 0.2);
-      return { strategy: row.label, key, metric, engine, teamModel, delta: engine - teamModel,
-        tolerance, status: Math.abs(engine - teamModel) <= tolerance ? "Within" : "Review" };
+      return {
+        strategy: row.label,
+        key,
+        metric,
+        engine,
+        teamModel,
+        delta: engine - teamModel,
+        tolerance,
+        status: Math.abs(engine - teamModel) <= tolerance ? "Within" : "Review",
+      };
     });
   });
 }
@@ -35,13 +43,18 @@ export function scenarioSummary(cells: ScenarioCell[]) {
     if (!no || !smart) throw new Error("Missing scenario strategy pair");
     return reductionPct(no.overloadKVAh, smart.overloadKVAh);
   });
-  return { median: percentile(reductions, .5), p10: percentile(reductions, .1), p90: percentile(reductions, .9) };
+  return {
+    median: percentile(reductions, 0.5),
+    p10: percentile(reductions, 0.1),
+    p90: percentile(reductions, 0.9),
+  };
 }
 export function sensitivityRows(cells: ScenarioCell[]) {
   return reference.calibrationTargets.sensitivityGrid.flatMap((target) => {
     const [pre, inv] = target;
     const group = cells.filter((c) => c.preLoadPct === pre && c.inverterShare === inv);
-    if (group.length !== 9) throw new Error("Sensitivity group must have nine outage/AC combinations");
+    if (group.length !== 9)
+      throw new Error("Sensitivity group must have nine outage/AC combinations");
     return (["NO_CONTROL", "SMART_DT_AWARE"] as const).flatMap((strategy, offset) =>
       (["peakPct", "minAbove120", "overloadKVAh"] as const).map((key, index) => {
         const values = group.map((c) => {
@@ -49,10 +62,19 @@ export function sensitivityRows(cells: ScenarioCell[]) {
           if (!row) throw new Error("Missing sensitivity strategy");
           return row[key];
         });
-        const engine = mean(values), teamModel = target[2 + index * 2 + offset];
+        const engine = mean(values),
+          teamModel = target[2 + index * 2 + offset];
         if (teamModel === undefined) throw new Error("Missing sensitivity reference value");
-        return { preLoadPct: pre, inverterShare: inv, strategy, metric: key, engine, teamModel, delta: engine - teamModel };
-      })
+        return {
+          preLoadPct: pre,
+          inverterShare: inv,
+          strategy,
+          metric: key,
+          engine,
+          teamModel,
+          delta: engine - teamModel,
+        };
+      }),
     );
   });
 }

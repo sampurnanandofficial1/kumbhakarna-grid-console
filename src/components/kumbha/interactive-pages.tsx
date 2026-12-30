@@ -204,13 +204,30 @@ function Table({
 }
 function Validation({ result }: { result: RestorationResult }) {
   const rows = validationRows(result);
-  return <Panel title="Base-cell validation" subtitle="SIMULATED · engine output; indicative team cross-check is not field validation.">
-    <ProvenanceBadge kind="SIMULATED" />
-    <p className="small-note">Seed {result.input.seed} · {result.completedRuns} runs · {rows.filter(row => row.status === "Within").length}/{rows.length} metrics within indicative tolerance.</p>
-    <Table headers={["Strategy", "Metric", "Engine · SIMULATED", "Status"]} rows={rows.map(row => [row.strategy, row.metric, fmt(row.engine, 2), row.status])} />
-    <Link className="btn btn-secondary" to="/$page" params={{ page: "method" }}>Open Method Reconciliation for team-model cross-checks</Link>
-    <p className="small-note">No parameters are tuned to match the team reference. Review rows and exact deltas are disclosed in Method & Evidence.</p>
-  </Panel>;
+  return (
+    <Panel
+      title="Base-cell validation"
+      subtitle="SIMULATED · engine output; indicative team cross-check is not field validation."
+    >
+      <ProvenanceBadge kind="SIMULATED" />
+      <p className="small-note">
+        Seed {result.input.seed} · {result.completedRuns} runs ·{" "}
+        {rows.filter((row) => row.status === "Within").length}/{rows.length} metrics within
+        indicative tolerance.
+      </p>
+      <Table
+        headers={["Strategy", "Metric", "Engine · SIMULATED", "Status"]}
+        rows={rows.map((row) => [row.strategy, row.metric, fmt(row.engine, 2), row.status])}
+      />
+      <Link className="btn btn-secondary" to="/$page" params={{ page: "method" }}>
+        Open Method Reconciliation for team-model cross-checks
+      </Link>
+      <p className="small-note">
+        No parameters are tuned to match the team reference. Review rows and exact deltas are
+        disclosed in Method & Evidence.
+      </p>
+    </Panel>
+  );
 }
 function RestorationLab() {
   const [input, setInput] = useState<RestorationInput>(DEFAULT_RESTORATION),
@@ -437,7 +454,8 @@ function RestorationLab() {
                 ))}
               </div>
               {tab === "Loading" && (
-                <ChartCard height={310}
+                <ChartCard
+                  height={310}
                   title="Mean transformer loading"
                   subtitle="Post-restoration minutes · % of 250 kVA nameplate"
                   provenance="SIMULATED"
@@ -493,7 +511,8 @@ function RestorationLab() {
                       options={strategies}
                     />
                   </Field>
-                  <ChartCard height={300}
+                  <ChartCard
+                    height={300}
                     title="Apparent load by component"
                     subtitle="Representative run selected by median peak · kVA"
                     provenance="SIMULATED"
@@ -545,7 +564,8 @@ function RestorationLab() {
               )}
               {tab === "Transformer heat" && (
                 <>
-                  <ChartCard height={270}
+                  <ChartCard
+                    height={270}
                     title="Transformer hot-spot temperature"
                     subtitle="IEC 60076-7 difference equations · °C"
                     provenance="SIMULATED"
@@ -578,7 +598,8 @@ function RestorationLab() {
                       </ResponsiveContainer>
                     </ClientOnly>
                   </ChartCard>
-                  <ChartCard height={230}
+                  <ChartCard
+                    height={230}
                     title="Ageing equivalent minutes"
                     provenance="SIMULATED"
                     summary="Sum of the Arrhenius ageing rate over the 240-minute restoration window."
@@ -605,7 +626,8 @@ function RestorationLab() {
               )}
               {tab === "Battery readiness" && (
                 <>
-                  <ChartCard height={260}
+                  <ChartCard
+                    height={260}
                     title="Inverter homes with SOC ≥70%"
                     subtitle="Share of inverter homes after restoration"
                     provenance="SIMULATED"
@@ -915,7 +937,8 @@ function ScenariosPage() {
             </div>
           </div>
           <div className="two-col">
-            <ChartCard height={260}
+            <ChartCard
+              height={260}
               title="Robustness across 81 scenarios"
               subtitle="Reduction vs no control · median and P10–P90"
               provenance="SIMULATED"
@@ -957,7 +980,8 @@ function ScenariosPage() {
               {cells.length} combinations · {runs} runs per cell · seed {seed}. The attribution
               series below uses the simulated share of overload energy at each inverter penetration.
             </p>
-            <ChartCard height={230}
+            <ChartCard
+              height={230}
               title="Inverter-recharge attribution by penetration"
               provenance="SIMULATED"
               summary="Attribution is calculated as the overload-energy difference between the no-control and no-inverter-recharge counterfactual."
@@ -1182,7 +1206,8 @@ function FlexPage() {
                 ))}
               </div>
             </Panel>
-            <ChartCard height={260}
+            <ChartCard
+              height={260}
               title="Delivered kVA distribution"
               subtitle="200 event realisations · synthetic"
               provenance="SIMULATED"
@@ -1235,7 +1260,8 @@ function FlexPage() {
             subtitle="18:45 event end · 50 event model average"
           >
             <div className="rebound-chart">
-              <ChartCard height={280}
+              <ChartCard
+                height={280}
                 title="Added charger demand after release"
                 subtitle="kVA above no-event baseline"
                 provenance="SIMULATED"
@@ -1866,7 +1892,8 @@ function ConsolePage() {
                 <b>{fmt(dt.firmP90KVA)} kVA</b>
               </div>
             </div>
-            <ChartCard height={180}
+            <ChartCard
+              height={180}
               title="24-hour loading profile"
               subtitle="Illustrative load curve"
               provenance="ILLUSTRATIVE"
@@ -2080,7 +2107,8 @@ function ConsolePage() {
               />
               <KpiCard label="Threshold" value={threshold} unit="W/m²" provenance="ILLUSTRATIVE" />
             </div>
-            <ChartCard height={250}
+            <ChartCard
+              height={250}
               title={"Tomorrow's irradiance and recharge schedule · " + solar.date + " IST"}
               subtitle="Hourly shortwave radiation (W/m²) and illustrative scheduled recharge (kW)"
               provenance={solarProvenance}
@@ -2135,7 +2163,12 @@ function EconomicsPage() {
     [useFlex, setUseFlex] = useState(false),
     store = useDemoStore();
   const result = calculateEconomics(input);
-  const engineFirm = evidence.flex.find(row => row.enrolment === (input.caseId === "prudent" ? .25 : input.caseId === "upside" ? .6 : .4))?.firmP90 ?? 0;
+  const engineFirm =
+    evidence.flex.find(
+      (row) =>
+        row.enrolment ===
+        (input.caseId === "prudent" ? 0.25 : input.caseId === "upside" ? 0.6 : 0.4),
+    )?.firmP90 ?? 0;
   const engineCost = calculateEconomics({ ...input, firmKVA: engineFirm });
   const cases = [
     { id: "prudent" as const, label: "Prudent · 25%", firmKVA: 8.9, fee: 10000, homes: 42 },
@@ -2174,7 +2207,10 @@ function EconomicsPage() {
         what="Calculated outputs use editable assumptions and are SIMULATED. The programme scenarios are TEAM MODEL reference tables, not recomputed forecasts. Deferral value is a one-time timing benefit, not a recurring annual saving."
       />
       <div className="economics-layout">
-        <Panel title="Model inputs" subtitle="TEAM MODEL · 8.9 / 14.9 / 23.2 kVA case inputs; choose a case, then edit assumptions">
+        <Panel
+          title="Model inputs"
+          subtitle="TEAM MODEL · 8.9 / 14.9 / 23.2 kVA case inputs; choose a case, then edit assumptions"
+        >
           <Field label="Scenario">
             <Select
               value={input.caseId}
@@ -2287,8 +2323,19 @@ function EconomicsPage() {
         </Panel>
         <div>
           <div className="kpi-grid kpi-grid-2">
-            <KpiCard label="Engine firm P90" value={fmt(engineFirm, 2)} unit="kVA" provenance="SIMULATED" detail="Default seeded flex engine, 200 events; separate from editable team input" />
-            <KpiCard label="Engine ₹ / firm kW-year" value={engineCost.feePerFirmKWyr === null ? "—" : money(engineCost.feePerFirmKWyr)} provenance="SIMULATED" detail="Annual fee ÷ (engine firm kVA × 0.9); existing economics PF assumption retained" />
+            <KpiCard
+              label="Engine firm P90"
+              value={fmt(engineFirm, 2)}
+              unit="kVA"
+              provenance="SIMULATED"
+              detail="Default seeded flex engine, 200 events; separate from editable team input"
+            />
+            <KpiCard
+              label="Engine ₹ / firm kW-year"
+              value={engineCost.feePerFirmKWyr === null ? "—" : money(engineCost.feePerFirmKWyr)}
+              provenance="SIMULATED"
+              detail="Annual fee ÷ (engine firm kVA × 0.9); existing economics PF assumption retained"
+            />
             <KpiCard label="Fee per DT-year" value={money(input.fee)} provenance="SIMULATED" />
             <KpiCard
               label="₹ / firm kW-year"
@@ -2326,7 +2373,8 @@ function EconomicsPage() {
               }
             />
           </div>
-          <ChartCard height={250}
+          <ChartCard
+            height={250}
             title="Per-transformer unit economics"
             subtitle="Fee less annual programme costs · ₹"
             provenance="SIMULATED"
@@ -2347,7 +2395,8 @@ function EconomicsPage() {
         </div>
       </div>
       <Panel title="DISCOM value vs fee" subtitle="₹ per transformer-year across enrolment cases">
-        <ChartCard height={270}
+        <ChartCard
+          height={270}
           title="Value during deferral, after deferral and annual fee"
           provenance="TEAM MODEL"
           summary="Network-upgrade deferral is a timing benefit. Value after deferral excludes that one-time benefit."
@@ -2370,7 +2419,8 @@ function EconomicsPage() {
       </Panel>
       <div className="two-col">
         <Panel title="Cost of peak relief" subtitle="₹ per firm kW-year">
-          <ChartCard height={250}
+          <ChartCard
+            height={250}
             title="Service-specific benchmark"
             provenance="PUBLISHED"
             summary="Kumbhakarna is short-duration local capacity; the cited BESS products provide multi-hour energy shifting."
@@ -2441,7 +2491,8 @@ function EconomicsPage() {
         subtitle="Reference only; not recomputed"
       >
         <ProvenanceBadge kind="TEAM MODEL" />
-        <ChartCard height={250}
+        <ChartCard
+          height={250}
           title="Annual net contribution"
           subtitle="₹ crore"
           provenance="TEAM MODEL"

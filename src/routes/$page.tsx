@@ -23,7 +23,11 @@ export const Route = createFileRoute("/$page")({
   head: ({ params }) => ({
     meta: [
       { property: "og:title", content: "Kumbhakarna | " + getPageTitle(params.page) },
-      { property: "og:description", content: "SIMULATED residential inverter restoration protection and behind-the-meter flexible demand (no export); no device or utility connection." },
+      {
+        property: "og:description",
+        content:
+          "SIMULATED residential inverter restoration protection and behind-the-meter flexible demand (no export); no device or utility connection.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { title: "Kumbhakarna | " + getPageTitle(params.page) },
