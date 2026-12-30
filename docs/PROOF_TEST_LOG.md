@@ -17,7 +17,7 @@
 | F8 | Lower reserve or exceed device cap | POLICY_VIOLATION / CAP_ABOVE_LIMIT | POLICY_VIOLATION / CAP_ABOVE_LIMIT | PASS |
 | F9 | Household opts out mid-event | HOUSEHOLD_OVERRIDE within one tick | HOUSEHOLD_OVERRIDE; state RETURNING | PASS |
 | F10 | Signed CANCEL mid-event | CANCELLED; staggered return | ENDED_EARLY / CANCELLED; state RETURNING | PASS |
-| F11 | Fleet kill switch | LOCKED_OUT until local reset; return stagger <= 60 s | ENDED_EARLY; next LOCKED_OUT; local reset required | PASS |
+| F11 | Fleet kill switch | LOCKED_OUT until local reset; return stagger <= 60 s | 2/10 devices per return tick; all returned by 5s; remote command LOCKED_OUT | PASS |
 | F12 | SOC falls faster than projected | RESERVE_REACHED; ended early | RESERVE_REACHED; SOC 0.99 | PASS |
 | F13 | Stale transformer reading | Advisory cap ignored; local limit retained | cap applied: false; current 3.9 A | PASS |
 | F14 | Firmware watchdog stall | WATCHDOG_RESET to normal inverter mode | WATCHDOG_RESET; state GRID_NORMAL | PASS |
