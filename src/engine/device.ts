@@ -342,6 +342,7 @@ export function acceptCommand(
       now +
       1 +
       Math.floor(mulberry32(hashSeed("kill-return:" + device.id))() * RETURN_WINDOW_SECONDS);
+    device.lastTelemetry = telemetry(device);
   } else if (command.action === "CANCEL") {
     if (!device.event || device.event.eventId !== command.eventId)
       return response(device, command.eventId, "REJECTED", "MALFORMED", now);
@@ -354,6 +355,7 @@ export function acceptCommand(
         mulberry32(hashSeed("cancel-return:" + device.id + command.nonce))() *
           RETURN_WINDOW_SECONDS,
       );
+    device.lastTelemetry = telemetry(device);
   } else if (command.action === "CHARGE_CAP") {
     transitionDevice(device, "CHARGE_CAP");
   }
@@ -440,7 +442,7 @@ export function tickDevice(
     if (!guard.eligible) {
       device.event = null;
       transitionDevice(device, "RESERVE_REACHED");
-      device.returnAt = now + 1 + (hashSeed(device.id) % 59000) / 1000;
+      device.returnAt = now + 1 + Math.floor(mulberry32(hashSeed("reserve-return:" + device.id))() * RETURN_WINDOW_SECONDS);
       return response(
         device,
         device.lastResponse?.eventId ?? "EVENT",
@@ -449,16 +451,22 @@ export function tickDevice(
         now,
       );
     }
-    const used = ((device.backedLoadW / 1000) * (SIM_TICK_SECONDS / 3600)) / (0.85 * 1.8);
+    const batteryW = Math.min(
+      device.backedLoadW,
+      device.event.powerCapW ?? device.maxPowerW,
+      (device.event.currentCapA ?? device.maxCurrentA) * 230,
+    );
+    const used = ((batteryW / 1000) * (SIM_TICK_SECONDS / 3600)) / (0.85 * 1.8);
     device.soc = Math.max(device.minSoc, device.soc - used);
-    device.deliveredKWh += (device.backedLoadW / 1000) * (SIM_TICK_SECONDS / 3600);
-    const t = telemetry(device, 0, device.backedLoadW, 0);
+    device.deliveredKWh += (batteryW / 1000) * (SIM_TICK_SECONDS / 3600);
+    const t = telemetry(device, 0, batteryW, batteryW / 230);
+    device.lastTelemetry = t;
     if (!device.connected) device.bufferedTelemetry.push(t);
     if (now >= device.event.endAt) {
       const eventId = device.event.eventId;
       device.event = null;
       transitionDevice(device, "END_OR_CANCEL");
-      device.returnAt = now + 1 + (hashSeed(device.id) % 59000) / 1000;
+      device.returnAt = now + 1 + Math.floor(mulberry32(hashSeed("expiry-return:" + device.id))() * RETURN_WINDOW_SECONDS);
       return response(device, eventId, "COMPLETED", "ENDED_AT_EXPIRY", now);
     }
     return response(device, device.event.eventId, "ACCEPTED", "OK", now);
@@ -515,7 +523,7 @@ export function advanceRestoration(
   now = minute * 60,
 ): { chargeCurrentA: number; gridImportW: number; capApplied: boolean } {
   const fresh =
-    advisory !== undefined && now - advisory.observedAt <= TRANSFORMER_CAP_MAX_AGE_MIN * 60;
+    advisory !== undefined && now >= advisory.observedAt && now - advisory.observedAt <= TRANSFORMER_CAP_MAX_AGE_MIN * 60;
   const cap = fresh ? advisory.capW : device.maxPowerW;
   const h: Home = {
     id: 0,
@@ -551,6 +559,7 @@ export function advanceRestoration(
   if (chargeCurrentA >= device.maxCurrentA * 0.95) transitionDevice(device, "CHARGE_COMPLETE");
   else if (device.state === "RESTORE_WAIT" || device.state === "GRID_NORMAL")
     transitionDevice(device, "JITTER_ELAPSED");
+  device.lastTelemetry = telemetry(device, chargeCurrentA * 230, 0, chargeCurrentA);
   return { chargeCurrentA, gridImportW: chargeCurrentA * 230, capApplied: fresh };
 }
 
