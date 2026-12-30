@@ -14,7 +14,11 @@ A deployed, browser-only prototype that lets a judge explore restoration protect
 8. Method & Evidence (/method)
 9. Proof Lab (/proof)
 
-## Proof Lab (M2)\nA client-only, deterministic device emulator with ECDSA P-256/SHA-256 signed commands, a device-local Reserve Guard, simulated-clock state machine, seeded link transport and 15 shared fault-injection cases. Gate 0 remains NOT PASSED: no OEM model or hardware-in-the-loop setup is confirmed. All device outputs are EMULATED, not hardware-validated. See docs/PROOF_TEST_LOG.md for the generated test record.\n\n## Two control loops
+## Proof Lab (M2)
+
+A client-only, deterministic device emulator with ECDSA P-256/SHA-256 signed commands, a device-local Reserve Guard, simulated-clock state machine, seeded link transport and 15 shared fault-injection cases. Gate 0 remains NOT PASSED: no OEM model or hardware-in-the-loop setup is confirmed. All device outputs are EMULATED, not hardware-validated. See docs/PROOF_TEST_LOG.md for the generated test record.
+
+## Two control loops
 **Smart Recharge:** after an outage, jitter each inverter's start by 0–10 minutes, charge at 50% for 60 minutes, ramp over 10 minutes, apply transformer-aware caps (35% above nameplate; 70% above 95% during the restoration window) and retain low-SOC priority below 45%.
 
 **Battery-Switch:** on a DISCOM request, eligible homes switch backed loads to battery for 15–30 minutes. Stagger event end, defer recharge to solar/off-peak windows, and verify delivery with device meters, smart-meter cross-check and 10% randomised holdout.
