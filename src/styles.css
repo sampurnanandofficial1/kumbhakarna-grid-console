@@ -97,7 +97,7 @@ img,svg,canvas{max-width:100%}
   .top-actions>.btn{font-size:11px;padding:8px 9px;gap:5px}
   .desktop-reset{padding:6px}
 }
-@media(max-width:1199px){
+@media(max-width:1379px){
   .desktop-nav{display:none}
   .mobile-menu{display:grid}
   .desktop-reset{display:none}
