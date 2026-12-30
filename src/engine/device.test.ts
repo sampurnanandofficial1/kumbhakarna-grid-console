@@ -224,7 +224,13 @@ describe("device emulator contracts and safety", () => {
   });
   it("applies remote charge caps without exceeding device-local current and power limits", () => {
     const d = createDevice("D-CHARGE", "H-CHARGE", DEVICE_SEED, 0.8);
-    const c = base(d.id, { eventId: "CHARGE-CAP", nonce: "N-CHARGE", action: "CHARGE_CAP", powerCapW: 460, currentCapA: 6 });
+    const c = base(d.id, {
+      eventId: "CHARGE-CAP",
+      nonce: "N-CHARGE",
+      action: "CHARGE_CAP",
+      powerCapW: 460,
+      currentCapA: 6,
+    });
     expect(acceptCommand(d, c, 0, true).status).toBe("ACCEPTED");
     const reading = advanceRestoration(d, 15, 90, { capW: 900, observedAt: 0 }, 60);
     expect(reading.gridImportW).toBeLessThanOrEqual(460);

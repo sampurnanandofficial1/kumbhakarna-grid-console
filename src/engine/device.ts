@@ -266,7 +266,12 @@ function response(
     reason,
     at: now,
     firmwareVersion: DEVICE_FIRMWARE_VERSION,
-    telemetry: telemetry(device, device.lastTelemetry.gridImportW, device.lastTelemetry.batteryW, device.lastTelemetry.chargeCurrentA),
+    telemetry: telemetry(
+      device,
+      device.lastTelemetry.gridImportW,
+      device.lastTelemetry.batteryW,
+      device.lastTelemetry.chargeCurrentA,
+    ),
     deliveredKWh: Number(device.deliveredKWh.toFixed(4)),
   };
   device.lastTelemetry = value.telemetry;
@@ -451,7 +456,10 @@ export function tickDevice(
     if (!guard.eligible) {
       device.event = null;
       transitionDevice(device, "RESERVE_REACHED");
-      device.returnAt = now + 1 + Math.floor(mulberry32(hashSeed("reserve-return:" + device.id))() * RETURN_WINDOW_SECONDS);
+      device.returnAt =
+        now +
+        1 +
+        Math.floor(mulberry32(hashSeed("reserve-return:" + device.id))() * RETURN_WINDOW_SECONDS);
       return response(
         device,
         device.lastResponse?.eventId ?? "EVENT",
@@ -475,7 +483,10 @@ export function tickDevice(
       const eventId = device.event.eventId;
       device.event = null;
       transitionDevice(device, "END_OR_CANCEL");
-      device.returnAt = now + 1 + Math.floor(mulberry32(hashSeed("expiry-return:" + device.id))() * RETURN_WINDOW_SECONDS);
+      device.returnAt =
+        now +
+        1 +
+        Math.floor(mulberry32(hashSeed("expiry-return:" + device.id))() * RETURN_WINDOW_SECONDS);
       return response(device, eventId, "COMPLETED", "ENDED_AT_EXPIRY", now);
     }
     return response(device, device.event.eventId, "ACCEPTED", "OK", now);
@@ -532,7 +543,9 @@ export function advanceRestoration(
   now = minute * 60,
 ): { chargeCurrentA: number; gridImportW: number; capApplied: boolean } {
   const fresh =
-    advisory !== undefined && now >= advisory.observedAt && now - advisory.observedAt <= TRANSFORMER_CAP_MAX_AGE_MIN * 60;
+    advisory !== undefined &&
+    now >= advisory.observedAt &&
+    now - advisory.observedAt <= TRANSFORMER_CAP_MAX_AGE_MIN * 60;
   const cap = Math.min(device.chargeCapW, fresh ? advisory.capW : device.maxPowerW);
   const h: Home = {
     id: 0,
@@ -563,7 +576,12 @@ export function advanceRestoration(
     "SMART_DT_AWARE",
     previousTransformerLoadPct,
   );
-  const chargeCurrentA = Math.min(device.maxCurrentA, device.chargeCapA, device.maxCurrentA * fraction, cap / 230);
+  const chargeCurrentA = Math.min(
+    device.maxCurrentA,
+    device.chargeCapA,
+    device.maxCurrentA * fraction,
+    cap / 230,
+  );
   device.soc = Math.min(0.995, device.soc + (chargeCurrentA * 230 * 0.88) / 1000 / 60 / 1.8);
   if (chargeCurrentA >= device.maxCurrentA * 0.95) transitionDevice(device, "CHARGE_COMPLETE");
   else if (device.state === "RESTORE_WAIT" || device.state === "GRID_NORMAL")
