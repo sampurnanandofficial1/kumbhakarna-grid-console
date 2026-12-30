@@ -84,7 +84,10 @@ export class EmulatedDeviceKeyring {
   has(deviceId: string, keyId: string): boolean {
     return this.entries.get(deviceId)?.keyId === keyId;
   }
-  async verify(command: DeviceCommand, subtle: SubtleCrypto = globalThis.crypto.subtle): Promise<boolean> {
+  async verify(
+    command: DeviceCommand,
+    subtle: SubtleCrypto = globalThis.crypto.subtle,
+  ): Promise<boolean> {
     const entry = this.entries.get(command.deviceId);
     if (!entry || entry.keyId !== command.keyId) return false;
     return verifyDeviceCommand(command, entry.publicKey, subtle);
