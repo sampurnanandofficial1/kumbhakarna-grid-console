@@ -214,3 +214,25 @@ button{touch-action:manipulation}
   :focus-visible{outline:2px solid Highlight}
   .btn-primary,.mobile-nav a[aria-current="page"],.proof-state-diagram>div.active{border:1px solid ButtonText}
 }
+
+/* Responsive accessibility hardening: readable type, touch targets and safe footer clearance. */
+.brand-product span,.prototype-banner,.eyebrow,.prov,.capability,
+.proof-status>span,.proof-table,.proof-table td small,.proof-table th,
+.proof-state-diagram small,.proof-toggle span,.footer,.footer a,
+small:not(.prov),.small-note,.source-note{font-size:max(11px,1em)}
+.brand-product span{font-size:11px}
+.prov,.capability{font-size:11px;padding:4px 7px}
+.eyebrow{font-size:11px}
+.prototype-banner{font-size:11px;min-height:34px;height:auto;padding:6px 12px;text-align:center}
+.page-container{padding-bottom:max(72px,calc(72px + env(safe-area-inset-bottom)))}
+input[type="range"]{min-height:24px;height:24px;touch-action:pan-y}
+input[type="range"]::-webkit-slider-thumb{width:24px;height:24px}
+input[type="range"]::-moz-range-thumb{width:24px;height:24px}
+.dt-register button,.transformer-register button,.dt-selector button{min-width:24px;min-height:24px}
+.footer a{display:inline-flex;align-items:center;min-height:24px}
+.gate0-candidates{margin-top:16px}
+.gate0-candidates h4{font-size:13px;margin:14px 0 8px}
+.gate0-model-table input,.gate0-model-table select{min-width:110px;max-width:170px;min-height:28px;padding:4px;border:1px solid var(--border);border-radius:6px;background:#fff;color:var(--foreground)}
+.gate0-model-table td{min-width:110px}
+.chart-wrap.proof-chart{height:220px;width:100%;min-width:0;overflow:hidden}
+@media(max-width:620px){.chart-wrap.proof-chart{height:190px}.gate0-model-table{min-width:900px}}
