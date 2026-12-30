@@ -27,6 +27,11 @@ import {
   YAxis,
 } from "recharts";
 import { reference } from "../../data/reference";
+import { Link } from "@tanstack/react-router";
+import evidence from "../../data/m1-evidence.json";
+import { validationRows } from "../../engine/reconciliation";
+import { AggregatorPositioning } from "./positioning";
+import { FLEX_PF_DISCLOSURE } from "../../data/positioning";
 import { PARAMS, type StrategyKey } from "../../engine/params";
 import {
   DEFAULT_RESTORATION,
@@ -198,97 +203,14 @@ function Table({
   );
 }
 function Validation({ result }: { result: RestorationResult }) {
-  const targets = reference.calibrationTargets.baseCell as Array<{
-    strategy: string;
-    peakPct: number;
-    minAbove100: number;
-    minAbove120: number;
-    overloadKVAh: number;
-    ageingEqMin: number;
-    maxHotSpotC: number;
-    ready60: number | null;
-    ready120: number | null;
-  }>;
-  const tolerances = [3, 10, 6, 0];
-  const metrics = [
-    ["Peak %", "peakPct", 3],
-    ["Minutes >100%", "minAbove100", 10],
-    ["Minutes >120%", "minAbove120", 3],
-    ["Overload kVAh", "overloadKVAh", 0],
-    ["Ageing eq. min", "ageingEqMin", 0],
-    ["Max hot-spot °C", "maxHotSpotC", 3],
-  ] as const;
-  return (
-    <Panel
-      title="Base-cell validation"
-      subtitle="Prototype output vs team report [TR Table 12] and independent pre-check. The run is simulated; targets are reference values."
-    >
-      <p className="small-note">
-        Seed {result.input.seed} · {result.completedRuns} runs · mean pre-load{" "}
-        {pct(result.preLoadPct)} · run time {fmt(result.durationMs / 1000, 2)} s
-      </p>
-      <div className="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Strategy</th>
-              <th>Metric</th>
-              <th>Report [TR]</th>
-              <th>Prototype</th>
-              <th>Δ</th>
-              <th>Indicative tolerance</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            {result.results.map((r) => {
-              const t = targets.find((x) =>
-                x.strategy
-                  .toLowerCase()
-                  .includes(
-                    r.key === "NO_CONTROL"
-                      ? "no control"
-                      : r.key === "RANDOM_DELAY"
-                        ? "random delay"
-                        : r.key === "SMART_LOCAL"
-                          ? "smart local"
-                          : r.key === "SMART_DT_AWARE"
-                            ? "transformer-aware"
-                            : "counterfactual",
-                  ),
-              );
-              return metrics.map(([label, key, tol], i) => {
-                const target = t?.[key as keyof typeof t] as number | undefined;
-                const actual = r[key as keyof typeof r] as number;
-                const delta = target === undefined ? 0 : actual - target;
-                const limit = tol || Math.max(1, Math.abs(target || 0) * 0.2);
-                const ok = target !== undefined && Math.abs(delta) <= limit;
-                return (
-                  <tr key={r.key + label}>
-                    <td>{r.label}</td>
-                    <td>{label}</td>
-                    <td>{target === undefined ? "—" : fmt(target)}</td>
-                    <td>{fmt(actual)}</td>
-                    <td>{target === undefined ? "—" : (delta > 0 ? "+" : "") + fmt(delta)}</td>
-                    <td>{tol ? "+/− " + tol : "+/− 20%"}</td>
-                    <td>
-                      <span className={ok ? "status-good" : "status-warn"}>
-                        {ok ? "✓ Within" : "⚠ Review"}
-                      </span>
-                    </td>
-                  </tr>
-                );
-              });
-            })}
-          </tbody>
-        </table>
-      </div>
-      <p className="small-note">
-        Calibration tolerance follows Prototype Specification §6.9. The independent pre-check is
-        documented in docs/VALIDATION.md. Deltas are shown rather than hidden or tuned.
-      </p>
-    </Panel>
-  );
+  const rows = validationRows(result);
+  return <Panel title="Base-cell validation" subtitle="SIMULATED · engine output; indicative team cross-check is not field validation.">
+    <ProvenanceBadge kind="SIMULATED" />
+    <p className="small-note">Seed {result.input.seed} · {result.completedRuns} runs · {rows.filter(row => row.status === "Within").length}/{rows.length} metrics within indicative tolerance.</p>
+    <Table headers={["Strategy", "Metric", "Engine · SIMULATED", "Status"]} rows={rows.map(row => [row.strategy, row.metric, fmt(row.engine, 2), row.status])} />
+    <Link className="btn btn-secondary" to="/$page" params={{ page: "method" }}>Open Method Reconciliation for team-model cross-checks</Link>
+    <p className="small-note">No parameters are tuned to match the team reference. Review rows and exact deltas are disclosed in Method & Evidence.</p>
+  </Panel>;
 }
 function RestorationLab() {
   const [input, setInput] = useState<RestorationInput>(DEFAULT_RESTORATION),
@@ -515,14 +437,14 @@ function RestorationLab() {
                 ))}
               </div>
               {tab === "Loading" && (
-                <ChartCard
+                <ChartCard height={310}
                   title="Mean transformer loading"
                   subtitle="Post-restoration minutes · % of 250 kVA nameplate"
                   provenance="SIMULATED"
                   summary="No control allows simultaneous charger demand. Smart Recharge limits the initial charging fraction and adds a transformer-aware cap; the 100% and 120% lines mark loading thresholds."
                 >
                   <ClientOnly>
-                    <ResponsiveContainer width="100%" height={310}>
+                    <ResponsiveContainer width="100%" height="100%">
                       <LineChart data={rows}>
                         <CartesianGrid strokeDasharray="3 3" vertical={false} />
                         <XAxis
@@ -571,14 +493,14 @@ function RestorationLab() {
                       options={strategies}
                     />
                   </Field>
-                  <ChartCard
+                  <ChartCard height={300}
                     title="Apparent load by component"
                     subtitle="Representative run selected by median peak · kVA"
                     provenance="SIMULATED"
                     summary="Inverter recharge is the controllable tail. Cold-load pickup from refrigerators, ACs and pumps remains in the model."
                   >
                     <ClientOnly>
-                      <ResponsiveContainer width="100%" height={300}>
+                      <ResponsiveContainer width="100%" height="100%">
                         <AreaChart data={surge}>
                           <CartesianGrid strokeDasharray="3 3" vertical={false} />
                           <XAxis dataKey="minute" tickFormatter={(value) => value + " min"} />
@@ -623,14 +545,14 @@ function RestorationLab() {
               )}
               {tab === "Transformer heat" && (
                 <>
-                  <ChartCard
+                  <ChartCard height={270}
                     title="Transformer hot-spot temperature"
                     subtitle="IEC 60076-7 difference equations · °C"
                     provenance="SIMULATED"
                     summary="98 °C is the ageing reference temperature used by the model."
                   >
                     <ClientOnly>
-                      <ResponsiveContainer width="100%" height={270}>
+                      <ResponsiveContainer width="100%" height="100%">
                         <LineChart data={thermal}>
                           <CartesianGrid strokeDasharray="3 3" vertical={false} />
                           <XAxis dataKey="minute" />
@@ -656,13 +578,13 @@ function RestorationLab() {
                       </ResponsiveContainer>
                     </ClientOnly>
                   </ChartCard>
-                  <ChartCard
+                  <ChartCard height={230}
                     title="Ageing equivalent minutes"
                     provenance="SIMULATED"
                     summary="Sum of the Arrhenius ageing rate over the 240-minute restoration window."
                   >
                     <ClientOnly>
-                      <ResponsiveContainer width="100%" height={230}>
+                      <ResponsiveContainer width="100%" height="100%">
                         <BarChart
                           data={result.results.map((r) => ({
                             name: r.label,
@@ -683,14 +605,14 @@ function RestorationLab() {
               )}
               {tab === "Battery readiness" && (
                 <>
-                  <ChartCard
+                  <ChartCard height={260}
                     title="Inverter homes with SOC ≥70%"
                     subtitle="Share of inverter homes after restoration"
                     provenance="SIMULATED"
                     summary="Low-SOC priority raises charge fraction to at least 70% when SOC falls below 45%. The counterfactual does not recharge and is not shown as a readiness bar."
                   >
                     <ClientOnly>
-                      <ResponsiveContainer width="100%" height={260}>
+                      <ResponsiveContainer width="100%" height="100%">
                         <BarChart
                           data={result.results
                             .filter((r) => r.ready60 !== null)
@@ -906,7 +828,7 @@ function ScenariosPage() {
       <Panel title="Scenario runner" subtitle="3 × 3 × 3 × 3 = 81 combinations">
         <div className="control-grid">
           <Field label="Runs per scenario">
-            <Select value={runs} onChange={(v) => setRuns(Number(v))} options={[4, 8, 12]} />
+            <Select value={runs} onChange={(v) => setRuns(Number(v))} options={[4, 8, 12, 20]} />
           </Field>
           <Field label="Seed">
             <input type="number" value={seed} onChange={(e) => setSeed(Number(e.target.value))} />
@@ -993,14 +915,14 @@ function ScenariosPage() {
             </div>
           </div>
           <div className="two-col">
-            <ChartCard
+            <ChartCard height={260}
               title="Robustness across 81 scenarios"
               subtitle="Reduction vs no control · median and P10–P90"
               provenance="SIMULATED"
               summary="The model is most useful for intermittently constrained transformers; chronic overload still needs augmentation."
             >
               <ClientOnly>
-                <ResponsiveContainer width="100%" height={260}>
+                <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={robustness}>
                     <CartesianGrid strokeDasharray="3 3" vertical={false} />
                     <XAxis dataKey="metric" />
@@ -1035,13 +957,13 @@ function ScenariosPage() {
               {cells.length} combinations · {runs} runs per cell · seed {seed}. The attribution
               series below uses the simulated share of overload energy at each inverter penetration.
             </p>
-            <ChartCard
+            <ChartCard height={230}
               title="Inverter-recharge attribution by penetration"
               provenance="SIMULATED"
               summary="Attribution is calculated as the overload-energy difference between the no-control and no-inverter-recharge counterfactual."
             >
               <ClientOnly>
-                <ResponsiveContainer width="100%" height={230}>
+                <ResponsiveContainer width="100%" height="100%">
                   <BarChart
                     data={[0.3, 0.5, 0.7].map((inv) => {
                       const group = cells.filter((c) => c.inverterShare === inv);
@@ -1122,9 +1044,10 @@ function FlexPage() {
       <PageHeader
         eyebrow="MILESTONE 3 · BATTERY-SWITCH"
         title="Flex Events"
-        description="Estimate the firm P90 capacity available from existing inverter homes while the Reserve Guard protects household backup."
+        description="Simulate behind-the-meter flexible demand (no export) from existing inverter homes while the Reserve Guard protects household backup."
         what="P90 firm capacity is the 10th percentile of event totals, i.e. capacity exceeded in 90% of simulated events. No event has been sent to a real device."
       />
+      <p className="small-note">{FLEX_PF_DISCLOSURE}</p>
       <Panel
         title="Event simulation controls"
         subtitle="Population sampled once; event conditions vary over 200 events"
@@ -1259,14 +1182,14 @@ function FlexPage() {
                 ))}
               </div>
             </Panel>
-            <ChartCard
+            <ChartCard height={260}
               title="Delivered kVA distribution"
               subtitle="200 event realisations · synthetic"
               provenance="SIMULATED"
               summary="P90 firm is the 10th percentile of the distribution, not the average."
             >
               <ClientOnly>
-                <ResponsiveContainer width="100%" height={260}>
+                <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={result.events.map((v, i) => ({ event: i + 1, delivered: v }))}>
                     <CartesianGrid strokeDasharray="3 3" vertical={false} />
                     <XAxis dataKey="event" hide />
@@ -1312,14 +1235,14 @@ function FlexPage() {
             subtitle="18:45 event end · 50 event model average"
           >
             <div className="rebound-chart">
-              <ChartCard
+              <ChartCard height={280}
                 title="Added charger demand after release"
                 subtitle="kVA above no-event baseline"
                 provenance="SIMULATED"
                 summary="No synchronised return to grid and no synchronised recharge, ever. Deferred recharge is scheduled into a solar or off-peak window unless post-event SOC is below 75%."
               >
                 <ClientOnly>
-                  <ResponsiveContainer width="100%" height={280}>
+                  <ResponsiveContainer width="100%" height="100%">
                     <LineChart
                       data={result.rebound.series}
                       margin={{ top: 8, right: 8, bottom: 8, left: 4 }}
@@ -1802,9 +1725,11 @@ function ConsolePage() {
       <PageHeader
         eyebrow="MILESTONE 4 · DISCOM OPERATIONS"
         title="DISCOM Console"
-        description="Select a synthetic distribution transformer, request short flexibility, inspect device-metered delivery and export a reproducible M&V report."
+        description="Select a synthetic transformer, request behind-the-meter flexible demand (no export), inspect simulated device-meter delivery and export a synthetic M&V report."
         what="Demo Feeder 11 kV-07 and all transformer/home values are synthetic. No utility system, smart meter or inverter is connected."
       />
+      <AggregatorPositioning />
+      <p className="small-note">{FLEX_PF_DISCLOSURE}</p>
       <div className="console-grid">
         <div className="console-main">
           <Panel
@@ -1941,14 +1866,14 @@ function ConsolePage() {
                 <b>{fmt(dt.firmP90KVA)} kVA</b>
               </div>
             </div>
-            <ChartCard
+            <ChartCard height={180}
               title="24-hour loading profile"
               subtitle="Illustrative load curve"
               provenance="ILLUSTRATIVE"
               summary="Evening peak shown for demonstration; not measured DT data."
             >
               <ClientOnly>
-                <ResponsiveContainer width="100%" height={180}>
+                <ResponsiveContainer width="100%" height="100%">
                   <AreaChart data={profile}>
                     <CartesianGrid strokeDasharray="3 3" vertical={false} />
                     <XAxis dataKey="hour" tickFormatter={(v) => v + ":00"} />
@@ -2155,7 +2080,7 @@ function ConsolePage() {
               />
               <KpiCard label="Threshold" value={threshold} unit="W/m²" provenance="ILLUSTRATIVE" />
             </div>
-            <ChartCard
+            <ChartCard height={250}
               title={"Tomorrow's irradiance and recharge schedule · " + solar.date + " IST"}
               subtitle="Hourly shortwave radiation (W/m²) and illustrative scheduled recharge (kW)"
               provenance={solarProvenance}
@@ -2170,7 +2095,7 @@ function ConsolePage() {
               }
             >
               <ClientOnly>
-                <ResponsiveContainer width="100%" height={250}>
+                <ResponsiveContainer width="100%" height="100%">
                   <ComposedChart data={solarRows}>
                     <CartesianGrid strokeDasharray="3 3" vertical={false} />
                     <XAxis dataKey="time" />
@@ -2210,6 +2135,8 @@ function EconomicsPage() {
     [useFlex, setUseFlex] = useState(false),
     store = useDemoStore();
   const result = calculateEconomics(input);
+  const engineFirm = evidence.flex.find(row => row.enrolment === (input.caseId === "prudent" ? .25 : input.caseId === "upside" ? .6 : .4))?.firmP90 ?? 0;
+  const engineCost = calculateEconomics({ ...input, firmKVA: engineFirm });
   const cases = [
     { id: "prudent" as const, label: "Prudent · 25%", firmKVA: 8.9, fee: 10000, homes: 42 },
     { id: "target" as const, label: "Target · 40%", firmKVA: 14.9, fee: 15000, homes: 67 },
@@ -2247,7 +2174,7 @@ function EconomicsPage() {
         what="Calculated outputs use editable assumptions and are SIMULATED. The programme scenarios are TEAM MODEL reference tables, not recomputed forecasts. Deferral value is a one-time timing benefit, not a recurring annual saving."
       />
       <div className="economics-layout">
-        <Panel title="Model inputs" subtitle="Choose a case, then edit assumptions">
+        <Panel title="Model inputs" subtitle="TEAM MODEL · 8.9 / 14.9 / 23.2 kVA case inputs; choose a case, then edit assumptions">
           <Field label="Scenario">
             <Select
               value={input.caseId}
@@ -2256,7 +2183,7 @@ function EconomicsPage() {
             />
           </Field>
           <div className="control-grid">
-            <Field label="Firm P90 kVA">
+            <Field label="Firm P90 kVA · TEAM MODEL input">
               <input
                 type="number"
                 min="0.1"
@@ -2360,6 +2287,8 @@ function EconomicsPage() {
         </Panel>
         <div>
           <div className="kpi-grid kpi-grid-2">
+            <KpiCard label="Engine firm P90" value={fmt(engineFirm, 2)} unit="kVA" provenance="SIMULATED" detail="Default seeded flex engine, 200 events; separate from editable team input" />
+            <KpiCard label="Engine ₹ / firm kW-year" value={engineCost.feePerFirmKWyr === null ? "—" : money(engineCost.feePerFirmKWyr)} provenance="SIMULATED" detail="Annual fee ÷ (engine firm kVA × 0.9); existing economics PF assumption retained" />
             <KpiCard label="Fee per DT-year" value={money(input.fee)} provenance="SIMULATED" />
             <KpiCard
               label="₹ / firm kW-year"
@@ -2397,14 +2326,14 @@ function EconomicsPage() {
               }
             />
           </div>
-          <ChartCard
+          <ChartCard height={250}
             title="Per-transformer unit economics"
             subtitle="Fee less annual programme costs · ₹"
             provenance="SIMULATED"
             summary="Contribution is fee less household credits, cloud operations and measurement & verification."
           >
             <ClientOnly>
-              <ResponsiveContainer width="100%" height={250}>
+              <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={waterfall}>
                   <CartesianGrid strokeDasharray="3 3" vertical={false} />
                   <XAxis dataKey="name" />
@@ -2418,13 +2347,13 @@ function EconomicsPage() {
         </div>
       </div>
       <Panel title="DISCOM value vs fee" subtitle="₹ per transformer-year across enrolment cases">
-        <ChartCard
+        <ChartCard height={270}
           title="Value during deferral, after deferral and annual fee"
           provenance="TEAM MODEL"
           summary="Network-upgrade deferral is a timing benefit. Value after deferral excludes that one-time benefit."
         >
           <ClientOnly>
-            <ResponsiveContainer width="100%" height={270}>
+            <ResponsiveContainer width="100%" height="100%">
               <BarChart data={values}>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} />
                 <XAxis dataKey="name" />
@@ -2441,13 +2370,13 @@ function EconomicsPage() {
       </Panel>
       <div className="two-col">
         <Panel title="Cost of peak relief" subtitle="₹ per firm kW-year">
-          <ChartCard
+          <ChartCard height={250}
             title="Service-specific benchmark"
             provenance="PUBLISHED"
             summary="Kumbhakarna is short-duration local capacity; the cited BESS products provide multi-hour energy shifting."
           >
             <ClientOnly>
-              <ResponsiveContainer width="100%" height={250}>
+              <ResponsiveContainer width="100%" height="100%">
                 <BarChart
                   data={[
                     { name: "Kumbhakarna", value: result.feePerFirmKWyr ?? 0 },
@@ -2512,14 +2441,14 @@ function EconomicsPage() {
         subtitle="Reference only; not recomputed"
       >
         <ProvenanceBadge kind="TEAM MODEL" />
-        <ChartCard
+        <ChartCard height={250}
           title="Annual net contribution"
           subtitle="₹ crore"
           provenance="TEAM MODEL"
           summary="The base case turns annual net contribution positive in Year 6; the upside case in Year 4."
         >
           <ClientOnly>
-            <ResponsiveContainer width="100%" height={250}>
+            <ResponsiveContainer width="100%" height="100%">
               <LineChart data={programme}>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} />
                 <XAxis dataKey="year" />

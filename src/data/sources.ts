@@ -1,4 +1,6 @@
 export const sources = [
+  { id: "dermsDatasheet", label: "PUBLISHED · Schneider Electric EcoStruxure DERMS datasheet (November 2019)", url: "https://download.schneider-electric.com/doc/DERMS_SS_11719/DERMS_SS%20-%2011719.pdf" },
+  { id: "dermsMarketplace", label: "PUBLISHED · Microsoft Marketplace: EcoStruxure DERMS", url: "https://marketplace.microsoft.com/ru-ru/product/saas/869296.ecostruxure_derms" },
   {
     id: "eacpm",
     label: "EAC-PM Working Paper WP/53/2026, The Duck and The Camel (3 Jul 2026)",

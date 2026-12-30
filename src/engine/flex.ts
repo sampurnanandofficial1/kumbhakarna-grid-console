@@ -64,7 +64,7 @@ export type FlexResult = {
     series: { minute: number; naive: number; half: number; deferred: number }[];
   };
 };
-const pf = 0.87;
+export const FLEX_POWER_FACTOR = 0.87;
 export function createFlexPopulation(input: FlexInput, seed = input.seed): FlexHome[] {
   const r = mulberry32(seed),
     inv = Math.round(input.homes * input.inverterShare),
@@ -105,7 +105,7 @@ export function reserveGuard(
     eventFrac,
     projectedSOC,
     reserve,
-    reliefKVA: (backedKW * multiplier * noise) / pf,
+    reliefKVA: (backedKW * multiplier * noise) / FLEX_POWER_FACTOR,
     energyKWh: (backedKW * multiplier * noise * (durationMin / 60)) / 0.85,
   };
 }
@@ -139,7 +139,7 @@ export function evaluateFlexHome(
   if (draw.commsFailed) return blocked("Communication failure");
   if (draw.healthExcluded) return blocked("Battery health exclusion");
   if (draw.criticalBackup || home.critical) return blocked("Critical backup protected");
-  if (home.backedKW / pf > 0.7 * (home.ratingVA / 1000))
+  if (home.backedKW / FLEX_POWER_FACTOR > 0.7 * (home.ratingVA / 1000))
     return blocked("Inverter load above 70% rating");
   if (draw.lastEventTooSoon) return blocked("Previous event within 3 hours");
   return reserveGuard(

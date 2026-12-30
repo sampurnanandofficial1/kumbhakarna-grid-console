@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode, type CSSProperties } from "react";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { Activity, Bolt, ChevronRight, Menu, RotateCcw, Sparkles, X } from "lucide-react";
 import { hydrateDemoStore, resetDemoStore, setDemoState, useDemoStore } from "../../lib/demo-store";
@@ -61,7 +61,11 @@ export function ProvenanceBadge({ kind, source }: { kind: Provenance; source?: s
           ? "prov-green"
           : kind === "LIVE"
             ? "prov-teal"
-            : "prov-gray";
+            : kind === "EMULATED"
+              ? "prov-emulated"
+              : kind === "ILLUSTRATIVE"
+                ? "prov-gray"
+                : "prov-" + kind.toLowerCase();
   return (
     <span className={"prov " + cls} title={source || kind}>
       {kind}
@@ -101,12 +105,14 @@ export function ChartCard({
   provenance,
   summary,
   children,
+  height = 250,
 }: {
   title: string;
   subtitle?: string;
   provenance: Provenance;
   summary?: string;
   children: ReactNode;
+  height?: number;
 }) {
   return (
     <section className="panel chart-card">
@@ -117,7 +123,7 @@ export function ChartCard({
         </div>
         <ProvenanceBadge kind={provenance} />
       </div>
-      <div className="chart-wrap">{children}</div>
+      <div className="chart-wrap" style={{ "--chart-h": `${height}px` } as CSSProperties}>{children}</div>
       {summary && <p className="chart-summary">{summary}</p>}
     </section>
   );
@@ -503,9 +509,9 @@ export function EmptyState({ title, body }: { title: string; body: string }) {
 export function ProvenanceLegend() {
   return (
     <div className="provenance-legend">
-      {(["PUBLISHED", "TEAM MODEL", "SIMULATED", "ILLUSTRATIVE", "LIVE"] as Provenance[]).map(
+      {(["PUBLISHED", "TEAM MODEL", "SIMULATED", "ILLUSTRATIVE", "LIVE", "EMULATED", "MEASURED"] as Provenance[]).map(
         (k) => (
-          <ProvenanceBadge key={k} kind={k} />
+          <span key={k}><ProvenanceBadge kind={k} />{k === "EMULATED" ? " Local device emulator" : k === "MEASURED" ? " Reserved · not used for current evidence" : ""}</span>
         ),
       )}
     </div>

@@ -1,4 +1,7 @@
 import { useMemo, useState } from "react";
+import { AggregatorPositioning } from "./positioning";
+import { EngineHeadlines, MethodReconciliation } from "./reconciliation";
+import evidence from "../../data/m1-evidence.json";
 import { Sparkles } from "lucide-react";
 import { useGuidedDemo, ClientOnly } from "./ui";
 import { Link } from "@tanstack/react-router";
@@ -48,7 +51,14 @@ const stats = reference.problemStats as Array<{
   provenance: "PUBLISHED" | "TEAM MODEL";
   sources: string[];
 }>;
-const claim = reference.claimLadder as { fact: string[]; modelled: string[]; toValidate: string[] };
+const claim = { ...reference.claimLadder, modelled: [
+  `SIMULATED · ${Math.round(evidence.baseReduction)}% base-case overload-energy reduction`,
+  `SIMULATED · ${evidence.scenarios.find(row => row.runs === 20)?.median.toFixed(2)}% median reduction across 81 scenarios (20 runs/cell)`,
+  "SIMULATED · Firm P90 9.02 / 14.46 / 21.15 kVA at 25 / 40 / 60% enrolment",
+  "SIMULATED · 28/30 base-cell metrics within indicative team-model tolerance; two Review rows",
+  "SIMULATED · Deferred recharge reduces rebound; energy is not eliminated",
+  "SIMULATED · Programme economics; no approved tariff or field benefit",
+] };
 const team = reference.team as { members: Array<{ name: string; lines: string[] }> };
 const base = reference.calibrationTargets.baseCell as Array<{
   strategy: string;
@@ -77,8 +87,8 @@ function Overview() {
           </h1>
           <p>
             Kumbhakarna coordinates the charger and transfer switch already inside compatible home
-            inverters to protect stressed transformers after power cuts and deliver short, verified
-            relief — without new batteries, export or compromising household backup.
+            inverters in this simulation to explore restoration protection and short
+            behind-the-meter flexible demand (no export) — without new batteries, export or compromising household backup.
           </p>
           <div className="hero-actions">
             <button className="btn btn-primary" onClick={startGuidedDemo}>
@@ -136,6 +146,8 @@ function Overview() {
           </div>
         </div>
       </section>
+      <AggregatorPositioning />
+      <EngineHeadlines />
       <section className="section-block">
         <div className="section-heading">
           <div>
@@ -188,10 +200,10 @@ function Overview() {
         </div>
         <div>
           <div className="eyebrow">LOOP 02</div>
-          <h2>Verified flexibility</h2>
+          <h2>Simulated flexibility</h2>
           <p className="muted">
             On a DISCOM request, eligible homes briefly run backed loads from their existing
-            battery.
+            battery: behind-the-meter flexible demand (no export).
           </p>
           <div className="step-list">
             {[
@@ -199,7 +211,7 @@ function Overview() {
               "Reserve Guard checks every home",
               "Staggered dispatch for 15–30 minutes",
               "Staggered end; defer recharge to solar/off-peak",
-              "Verify delivery, settle fee and household credits",
+              "Simulate verification, settlement and household credits",
             ].map((s, i) => (
               <div className="step-row" key={s}>
                 <span>{i + 1}</span>
@@ -220,7 +232,7 @@ function Overview() {
           </div>
           <ProvenanceBadge kind="SIMULATED" source="seed 2026 · 60 runs" />
         </div>
-        <ChartCard
+        <ChartCard height={250}
           title="Simulated restoration profile"
           subtitle="Mean transformer loading · 250 kVA nameplate · 5-minute samples"
           provenance="SIMULATED"
@@ -233,7 +245,7 @@ function Overview() {
           }
         >
           <ClientOnly>
-            <ResponsiveContainer width="100%" height={250}>
+            <ResponsiveContainer width="100%" height="100%">
               <LineChart data={overviewProfile.series}>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} />
                 <XAxis
@@ -425,6 +437,9 @@ function Method() {
         description="A transparent model with an evidence ladder, explicit safety gates and a pilot that can falsify the proposition."
         what="The simulation is a decision-support prototype, not a calibrated utility model. All live engine results are simulated; no field outcomes are claimed."
       />
+      <AggregatorPositioning />
+      <EngineHeadlines />
+      <MethodReconciliation />
       <div className="method-intro">
         <div>
           <ProvenanceBadge kind="SIMULATED" />

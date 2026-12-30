@@ -1,0 +1,1347 @@
+{
+  "provenance": "SIMULATED",
+  "seed": 2026,
+  "baseRuns": 60,
+  "baseReduction": 49.1101585497109,
+  "diagnostics": [
+    {
+      "strategy": "NO_CONTROL",
+      "minutesAbove120OfMeanProfile": 34,
+      "overloadOfMeanProfile": 44.08719663332452
+    },
+    {
+      "strategy": "RANDOM_DELAY",
+      "minutesAbove120OfMeanProfile": 24,
+      "overloadOfMeanProfile": 38.28917114197348
+    },
+    {
+      "strategy": "SMART_LOCAL",
+      "minutesAbove120OfMeanProfile": 0,
+      "overloadOfMeanProfile": 25.556003541437253
+    },
+    {
+      "strategy": "SMART_DT_AWARE",
+      "minutesAbove120OfMeanProfile": 0,
+      "overloadOfMeanProfile": 21.520674610863647
+    },
+    {
+      "strategy": "COUNTERFACTUAL",
+      "minutesAbove120OfMeanProfile": 0,
+      "overloadOfMeanProfile": 10.036490373055614
+    }
+  ],
+  "validation": [
+    {
+      "strategy": "No control",
+      "key": "peakPct",
+      "metric": "Peak loading (%)",
+      "engine": 128.90952714343518,
+      "teamModel": 127.4,
+      "delta": 1.5095271434351787,
+      "tolerance": 3,
+      "status": "Within"
+    },
+    {
+      "strategy": "No control",
+      "key": "minAbove100",
+      "metric": "Minutes above 100%",
+      "engine": 70.76666666666667,
+      "teamModel": 66,
+      "delta": 4.766666666666666,
+      "tolerance": 10,
+      "status": "Within"
+    },
+    {
+      "strategy": "No control",
+      "key": "minAbove120",
+      "metric": "Minutes above 120%",
+      "engine": 29.5,
+      "teamModel": 28.1,
+      "delta": 1.3999999999999986,
+      "tolerance": 3,
+      "status": "Within"
+    },
+    {
+      "strategy": "No control",
+      "key": "overloadKVAh",
+      "metric": "Overload energy (kVAh)",
+      "engine": 45.72035838690884,
+      "teamModel": 43.9,
+      "delta": 1.8203583869088433,
+      "tolerance": 8.78,
+      "status": "Within"
+    },
+    {
+      "strategy": "No control",
+      "key": "ageingEqMin",
+      "metric": "Ageing equivalent minutes",
+      "engine": 219.87936750894036,
+      "teamModel": 190,
+      "delta": 29.879367508940362,
+      "tolerance": 38,
+      "status": "Within"
+    },
+    {
+      "strategy": "No control",
+      "key": "maxHotSpotC",
+      "metric": "Maximum hot-spot (°C)",
+      "engine": 101.34760472776524,
+      "teamModel": 101,
+      "delta": 0.3476047277652441,
+      "tolerance": 3,
+      "status": "Within"
+    },
+    {
+      "strategy": "Random delay",
+      "key": "peakPct",
+      "metric": "Peak loading (%)",
+      "engine": 128.14444643127138,
+      "teamModel": 127.4,
+      "delta": 0.7444464312713706,
+      "tolerance": 3,
+      "status": "Within"
+    },
+    {
+      "strategy": "Random delay",
+      "key": "minAbove100",
+      "metric": "Minutes above 100%",
+      "engine": 72.25,
+      "teamModel": 66,
+      "delta": 6.25,
+      "tolerance": 10,
+      "status": "Within"
+    },
+    {
+      "strategy": "Random delay",
+      "key": "minAbove120",
+      "metric": "Minutes above 120%",
+      "engine": 22.25,
+      "teamModel": 21.1,
+      "delta": 1.1499999999999986,
+      "tolerance": 3,
+      "status": "Within"
+    },
+    {
+      "strategy": "Random delay",
+      "key": "overloadKVAh",
+      "metric": "Overload energy (kVAh)",
+      "engine": 40.24422860721872,
+      "teamModel": 38.1,
+      "delta": 2.1442286072187215,
+      "tolerance": 7.620000000000001,
+      "status": "Within"
+    },
+    {
+      "strategy": "Random delay",
+      "key": "ageingEqMin",
+      "metric": "Ageing equivalent minutes",
+      "engine": 208.3909204025649,
+      "teamModel": 180,
+      "delta": 28.390920402564888,
+      "tolerance": 36,
+      "status": "Within"
+    },
+    {
+      "strategy": "Random delay",
+      "key": "maxHotSpotC",
+      "metric": "Maximum hot-spot (°C)",
+      "engine": 100.16201053258038,
+      "teamModel": 100,
+      "delta": 0.162010532580382,
+      "tolerance": 3,
+      "status": "Within"
+    },
+    {
+      "strategy": "Smart Recharge · local",
+      "key": "peakPct",
+      "metric": "Peak loading (%)",
+      "engine": 120.25915739838237,
+      "teamModel": 118.3,
+      "delta": 1.9591573983823736,
+      "tolerance": 3,
+      "status": "Within"
+    },
+    {
+      "strategy": "Smart Recharge · local",
+      "key": "minAbove100",
+      "metric": "Minutes above 100%",
+      "engine": 63.55,
+      "teamModel": 60,
+      "delta": 3.549999999999997,
+      "tolerance": 10,
+      "status": "Within"
+    },
+    {
+      "strategy": "Smart Recharge · local",
+      "key": "minAbove120",
+      "metric": "Minutes above 120%",
+      "engine": 9.116666666666667,
+      "teamModel": 4,
+      "delta": 5.116666666666667,
+      "tolerance": 3,
+      "status": "Review"
+    },
+    {
+      "strategy": "Smart Recharge · local",
+      "key": "overloadKVAh",
+      "metric": "Overload energy (kVAh)",
+      "engine": 27.983495106953914,
+      "teamModel": 24.9,
+      "delta": 3.083495106953915,
+      "tolerance": 4.98,
+      "status": "Within"
+    },
+    {
+      "strategy": "Smart Recharge · local",
+      "key": "ageingEqMin",
+      "metric": "Ageing equivalent minutes",
+      "engine": 183.91599120289064,
+      "teamModel": 159,
+      "delta": 24.915991202890638,
+      "tolerance": 31.8,
+      "status": "Within"
+    },
+    {
+      "strategy": "Smart Recharge · local",
+      "key": "maxHotSpotC",
+      "metric": "Maximum hot-spot (°C)",
+      "engine": 97.57503804129486,
+      "teamModel": 97,
+      "delta": 0.5750380412948601,
+      "tolerance": 3,
+      "status": "Within"
+    },
+    {
+      "strategy": "Smart Recharge · transformer-aware",
+      "key": "peakPct",
+      "metric": "Peak loading (%)",
+      "engine": 117.8500042341483,
+      "teamModel": 116.2,
+      "delta": 1.650004234148298,
+      "tolerance": 3,
+      "status": "Within"
+    },
+    {
+      "strategy": "Smart Recharge · transformer-aware",
+      "key": "minAbove100",
+      "metric": "Minutes above 100%",
+      "engine": 55.56666666666667,
+      "teamModel": 58,
+      "delta": -2.43333333333333,
+      "tolerance": 10,
+      "status": "Within"
+    },
+    {
+      "strategy": "Smart Recharge · transformer-aware",
+      "key": "minAbove120",
+      "metric": "Minutes above 120%",
+      "engine": 4.516666666666667,
+      "teamModel": 1.7,
+      "delta": 2.8166666666666664,
+      "tolerance": 3,
+      "status": "Within"
+    },
+    {
+      "strategy": "Smart Recharge · transformer-aware",
+      "key": "overloadKVAh",
+      "metric": "Overload energy (kVAh)",
+      "engine": 23.267017893601864,
+      "teamModel": 21.2,
+      "delta": 2.0670178936018644,
+      "tolerance": 4.24,
+      "status": "Within"
+    },
+    {
+      "strategy": "Smart Recharge · transformer-aware",
+      "key": "ageingEqMin",
+      "metric": "Ageing equivalent minutes",
+      "engine": 167.04261907009152,
+      "teamModel": 144,
+      "delta": 23.04261907009152,
+      "tolerance": 28.8,
+      "status": "Within"
+    },
+    {
+      "strategy": "Smart Recharge · transformer-aware",
+      "key": "maxHotSpotC",
+      "metric": "Maximum hot-spot (°C)",
+      "engine": 97.48955712179318,
+      "teamModel": 97,
+      "delta": 0.4895571217931831,
+      "tolerance": 3,
+      "status": "Within"
+    },
+    {
+      "strategy": "Counterfactual",
+      "key": "peakPct",
+      "metric": "Peak loading (%)",
+      "engine": 110.60204817267484,
+      "teamModel": 108.8,
+      "delta": 1.8020481726748443,
+      "tolerance": 3,
+      "status": "Within"
+    },
+    {
+      "strategy": "Counterfactual",
+      "key": "minAbove100",
+      "metric": "Minutes above 100%",
+      "engine": 32.46666666666667,
+      "teamModel": 31,
+      "delta": 1.4666666666666686,
+      "tolerance": 10,
+      "status": "Within"
+    },
+    {
+      "strategy": "Counterfactual",
+      "key": "minAbove120",
+      "metric": "Minutes above 120%",
+      "engine": 0.8333333333333334,
+      "teamModel": 0,
+      "delta": 0.8333333333333334,
+      "tolerance": 3,
+      "status": "Within"
+    },
+    {
+      "strategy": "Counterfactual",
+      "key": "overloadKVAh",
+      "metric": "Overload energy (kVAh)",
+      "engine": 10.617808903530557,
+      "teamModel": 7.7,
+      "delta": 2.917808903530557,
+      "tolerance": 1.54,
+      "status": "Review"
+    },
+    {
+      "strategy": "Counterfactual",
+      "key": "ageingEqMin",
+      "metric": "Ageing equivalent minutes",
+      "engine": 63.61163411347165,
+      "teamModel": 54,
+      "delta": 9.611634113471652,
+      "tolerance": 10.8,
+      "status": "Within"
+    },
+    {
+      "strategy": "Counterfactual",
+      "key": "maxHotSpotC",
+      "metric": "Maximum hot-spot (°C)",
+      "engine": 91.08077694306897,
+      "teamModel": 90,
+      "delta": 1.0807769430689689,
+      "tolerance": 3,
+      "status": "Within"
+    }
+  ],
+  "scenarios": [
+    {
+      "runs": 4,
+      "seed": 2026,
+      "median": 42.330818814213984,
+      "p10": 19.57096470098784,
+      "p90": 94.64949576226554,
+      "sensitivity": [
+        {
+          "preLoadPct": 70,
+          "inverterShare": 0.3,
+          "strategy": "NO_CONTROL",
+          "metric": "peakPct",
+          "engine": 104.39909795497516,
+          "teamModel": 106,
+          "delta": -1.6009020450248386
+        },
+        {
+          "preLoadPct": 70,
+          "inverterShare": 0.3,
+          "strategy": "NO_CONTROL",
+          "metric": "minAbove120",
+          "engine": 2.6666666666666665,
+          "teamModel": 0,
+          "delta": 2.6666666666666665
+        },
+        {
+          "preLoadPct": 70,
+          "inverterShare": 0.3,
+          "strategy": "NO_CONTROL",
+          "metric": "overloadKVAh",
+          "engine": 10.010571074132276,
+          "teamModel": 5,
+          "delta": 5.010571074132276
+        },
+        {
+          "preLoadPct": 70,
+          "inverterShare": 0.3,
+          "strategy": "SMART_DT_AWARE",
+          "metric": "peakPct",
+          "engine": 99.93443488594387,
+          "teamModel": 103,
+          "delta": -3.0655651140561275
+        },
+        {
+          "preLoadPct": 70,
+          "inverterShare": 0.3,
+          "strategy": "SMART_DT_AWARE",
+          "metric": "minAbove120",
+          "engine": 1.2222222222222223,
+          "teamModel": 0,
+          "delta": 1.2222222222222223
+        },
+        {
+          "preLoadPct": 70,
+          "inverterShare": 0.3,
+          "strategy": "SMART_DT_AWARE",
+          "metric": "overloadKVAh",
+          "engine": 6.214955722639978,
+          "teamModel": 2,
+          "delta": 4.214955722639978
+        },
+        {
+          "preLoadPct": 70,
+          "inverterShare": 0.5,
+          "strategy": "NO_CONTROL",
+          "metric": "peakPct",
+          "engine": 111.37860439628692,
+          "teamModel": 111,
+          "delta": 0.3786043962869172
+        },
+        {
+          "preLoadPct": 70,
+          "inverterShare": 0.5,
+          "strategy": "NO_CONTROL",
+          "metric": "minAbove120",
+          "engine": 9.972222222222221,
+          "teamModel": 0,
+          "delta": 9.972222222222221
+        },
+        {
+          "preLoadPct": 70,
+          "inverterShare": 0.5,
+          "strategy": "NO_CONTROL",
+          "metric": "overloadKVAh",
+          "engine": 17.90123918254981,
+          "teamModel": 12,
+          "delta": 5.9012391825498085
+        },
+        {
+          "preLoadPct": 70,
+          "inverterShare": 0.5,
+          "strategy": "SMART_DT_AWARE",
+          "metric": "peakPct",
+          "engine": 104.02661135387683,
+          "teamModel": 105,
+          "delta": -0.9733886461231691
+        },
+        {
+          "preLoadPct": 70,
+          "inverterShare": 0.5,
+          "strategy": "SMART_DT_AWARE",
+          "metric": "minAbove120",
+          "engine": 2.1666666666666665,
+          "teamModel": 0,
+          "delta": 2.1666666666666665
+        },
+        {
+          "preLoadPct": 70,
+          "inverterShare": 0.5,
+          "strategy": "SMART_DT_AWARE",
+          "metric": "overloadKVAh",
+          "engine": 9.485116892204774,
+          "teamModel": 3,
+          "delta": 6.485116892204774
+        },
+        {
+          "preLoadPct": 70,
+          "inverterShare": 0.7,
+          "strategy": "NO_CONTROL",
+          "metric": "peakPct",
+          "engine": 117.74075239676095,
+          "teamModel": 117,
+          "delta": 0.7407523967609535
+        },
+        {
+          "preLoadPct": 70,
+          "inverterShare": 0.7,
+          "strategy": "NO_CONTROL",
+          "metric": "minAbove120",
+          "engine": 13.305555555555555,
+          "teamModel": 4,
+          "delta": 9.305555555555555
+        },
+        {
+          "preLoadPct": 70,
+          "inverterShare": 0.7,
+          "strategy": "NO_CONTROL",
+          "metric": "overloadKVAh",
+          "engine": 32.08267374198829,
+          "teamModel": 22,
+          "delta": 10.082673741988287
+        },
+        {
+          "preLoadPct": 70,
+          "inverterShare": 0.7,
+          "strategy": "SMART_DT_AWARE",
+          "metric": "peakPct",
+          "engine": 107.50322743124572,
+          "teamModel": 109,
+          "delta": -1.496772568754281
+        },
+        {
+          "preLoadPct": 70,
+          "inverterShare": 0.7,
+          "strategy": "SMART_DT_AWARE",
+          "metric": "minAbove120",
+          "engine": 5.944444444444445,
+          "teamModel": 0,
+          "delta": 5.944444444444445
+        },
+        {
+          "preLoadPct": 70,
+          "inverterShare": 0.7,
+          "strategy": "SMART_DT_AWARE",
+          "metric": "overloadKVAh",
+          "engine": 16.35012210377226,
+          "teamModel": 7,
+          "delta": 9.35012210377226
+        },
+        {
+          "preLoadPct": 80,
+          "inverterShare": 0.3,
+          "strategy": "NO_CONTROL",
+          "metric": "peakPct",
+          "engine": 122.1659546203038,
+          "teamModel": 122,
+          "delta": 0.16595462030379338
+        },
+        {
+          "preLoadPct": 80,
+          "inverterShare": 0.3,
+          "strategy": "NO_CONTROL",
+          "metric": "minAbove120",
+          "engine": 18.36111111111111,
+          "teamModel": 13,
+          "delta": 5.361111111111111
+        },
+        {
+          "preLoadPct": 80,
+          "inverterShare": 0.3,
+          "strategy": "NO_CONTROL",
+          "metric": "overloadKVAh",
+          "engine": 42.086136223909094,
+          "teamModel": 31,
+          "delta": 11.086136223909094
+        },
+        {
+          "preLoadPct": 80,
+          "inverterShare": 0.3,
+          "strategy": "SMART_DT_AWARE",
+          "metric": "peakPct",
+          "engine": 116.99641608544837,
+          "teamModel": 116,
+          "delta": 0.9964160854483737
+        },
+        {
+          "preLoadPct": 80,
+          "inverterShare": 0.3,
+          "strategy": "SMART_DT_AWARE",
+          "metric": "minAbove120",
+          "engine": 13.805555555555555,
+          "teamModel": 3,
+          "delta": 10.805555555555555
+        },
+        {
+          "preLoadPct": 80,
+          "inverterShare": 0.3,
+          "strategy": "SMART_DT_AWARE",
+          "metric": "overloadKVAh",
+          "engine": 29.697574935198627,
+          "teamModel": 20,
+          "delta": 9.697574935198627
+        },
+        {
+          "preLoadPct": 80,
+          "inverterShare": 0.5,
+          "strategy": "NO_CONTROL",
+          "metric": "peakPct",
+          "engine": 126.40965992051497,
+          "teamModel": 128,
+          "delta": -1.5903400794850313
+        },
+        {
+          "preLoadPct": 80,
+          "inverterShare": 0.5,
+          "strategy": "NO_CONTROL",
+          "metric": "minAbove120",
+          "engine": 22.805555555555557,
+          "teamModel": 28,
+          "delta": -5.194444444444443
+        },
+        {
+          "preLoadPct": 80,
+          "inverterShare": 0.5,
+          "strategy": "NO_CONTROL",
+          "metric": "overloadKVAh",
+          "engine": 56.33433215821032,
+          "teamModel": 47,
+          "delta": 9.334332158210323
+        },
+        {
+          "preLoadPct": 80,
+          "inverterShare": 0.5,
+          "strategy": "SMART_DT_AWARE",
+          "metric": "peakPct",
+          "engine": 117.65190029133376,
+          "teamModel": 119,
+          "delta": -1.3480997086662398
+        },
+        {
+          "preLoadPct": 80,
+          "inverterShare": 0.5,
+          "strategy": "SMART_DT_AWARE",
+          "metric": "minAbove120",
+          "engine": 14.222222222222221,
+          "teamModel": 7,
+          "delta": 7.222222222222221
+        },
+        {
+          "preLoadPct": 80,
+          "inverterShare": 0.5,
+          "strategy": "SMART_DT_AWARE",
+          "metric": "overloadKVAh",
+          "engine": 33.964968671750114,
+          "teamModel": 26,
+          "delta": 7.964968671750114
+        },
+        {
+          "preLoadPct": 80,
+          "inverterShare": 0.7,
+          "strategy": "NO_CONTROL",
+          "metric": "peakPct",
+          "engine": 134.84347442178645,
+          "teamModel": 135,
+          "delta": -0.15652557821354662
+        },
+        {
+          "preLoadPct": 80,
+          "inverterShare": 0.7,
+          "strategy": "NO_CONTROL",
+          "metric": "minAbove120",
+          "engine": 40.55555555555556,
+          "teamModel": 40,
+          "delta": 0.5555555555555571
+        },
+        {
+          "preLoadPct": 80,
+          "inverterShare": 0.7,
+          "strategy": "NO_CONTROL",
+          "metric": "overloadKVAh",
+          "engine": 93.04551518363685,
+          "teamModel": 77,
+          "delta": 16.04551518363685
+        },
+        {
+          "preLoadPct": 80,
+          "inverterShare": 0.7,
+          "strategy": "SMART_DT_AWARE",
+          "metric": "peakPct",
+          "engine": 122.56393250146054,
+          "teamModel": 122,
+          "delta": 0.5639325014605419
+        },
+        {
+          "preLoadPct": 80,
+          "inverterShare": 0.7,
+          "strategy": "SMART_DT_AWARE",
+          "metric": "minAbove120",
+          "engine": 19.083333333333332,
+          "teamModel": 12,
+          "delta": 7.083333333333332
+        },
+        {
+          "preLoadPct": 80,
+          "inverterShare": 0.7,
+          "strategy": "SMART_DT_AWARE",
+          "metric": "overloadKVAh",
+          "engine": 49.92566774278449,
+          "teamModel": 39,
+          "delta": 10.92566774278449
+        },
+        {
+          "preLoadPct": 90,
+          "inverterShare": 0.3,
+          "strategy": "NO_CONTROL",
+          "metric": "peakPct",
+          "engine": 137.72888761164248,
+          "teamModel": 137,
+          "delta": 0.7288876116424774
+        },
+        {
+          "preLoadPct": 90,
+          "inverterShare": 0.3,
+          "strategy": "NO_CONTROL",
+          "metric": "minAbove120",
+          "engine": 51.69444444444444,
+          "teamModel": 42,
+          "delta": 9.694444444444443
+        },
+        {
+          "preLoadPct": 90,
+          "inverterShare": 0.3,
+          "strategy": "NO_CONTROL",
+          "metric": "overloadKVAh",
+          "engine": 110.48242942601073,
+          "teamModel": 78,
+          "delta": 32.482429426010725
+        },
+        {
+          "preLoadPct": 90,
+          "inverterShare": 0.3,
+          "strategy": "SMART_DT_AWARE",
+          "metric": "peakPct",
+          "engine": 131.70754060190416,
+          "teamModel": 131,
+          "delta": 0.7075406019041566
+        },
+        {
+          "preLoadPct": 90,
+          "inverterShare": 0.3,
+          "strategy": "SMART_DT_AWARE",
+          "metric": "minAbove120",
+          "engine": 29.305555555555557,
+          "teamModel": 32,
+          "delta": -2.694444444444443
+        },
+        {
+          "preLoadPct": 90,
+          "inverterShare": 0.3,
+          "strategy": "SMART_DT_AWARE",
+          "metric": "overloadKVAh",
+          "engine": 85.61286178079659,
+          "teamModel": 53,
+          "delta": 32.61286178079659
+        },
+        {
+          "preLoadPct": 90,
+          "inverterShare": 0.5,
+          "strategy": "NO_CONTROL",
+          "metric": "peakPct",
+          "engine": 143.54462322175561,
+          "teamModel": 143,
+          "delta": 0.5446232217556144
+        },
+        {
+          "preLoadPct": 90,
+          "inverterShare": 0.5,
+          "strategy": "NO_CONTROL",
+          "metric": "minAbove120",
+          "engine": 63.52777777777778,
+          "teamModel": 50,
+          "delta": 13.527777777777779
+        },
+        {
+          "preLoadPct": 90,
+          "inverterShare": 0.5,
+          "strategy": "NO_CONTROL",
+          "metric": "overloadKVAh",
+          "engine": 136.9352391969006,
+          "teamModel": 118,
+          "delta": 18.935239196900596
+        },
+        {
+          "preLoadPct": 90,
+          "inverterShare": 0.5,
+          "strategy": "SMART_DT_AWARE",
+          "metric": "peakPct",
+          "engine": 133.09732037180206,
+          "teamModel": 133,
+          "delta": 0.09732037180205566
+        },
+        {
+          "preLoadPct": 90,
+          "inverterShare": 0.5,
+          "strategy": "SMART_DT_AWARE",
+          "metric": "minAbove120",
+          "engine": 29.75,
+          "teamModel": 35,
+          "delta": -5.25
+        },
+        {
+          "preLoadPct": 90,
+          "inverterShare": 0.5,
+          "strategy": "SMART_DT_AWARE",
+          "metric": "overloadKVAh",
+          "engine": 88.96566822948489,
+          "teamModel": 67,
+          "delta": 21.96566822948489
+        },
+        {
+          "preLoadPct": 90,
+          "inverterShare": 0.7,
+          "strategy": "NO_CONTROL",
+          "metric": "peakPct",
+          "engine": 151.16354565898735,
+          "teamModel": 150,
+          "delta": 1.1635456589873456
+        },
+        {
+          "preLoadPct": 90,
+          "inverterShare": 0.7,
+          "strategy": "NO_CONTROL",
+          "metric": "minAbove120",
+          "engine": 90.69444444444444,
+          "teamModel": 79,
+          "delta": 11.694444444444443
+        },
+        {
+          "preLoadPct": 90,
+          "inverterShare": 0.7,
+          "strategy": "NO_CONTROL",
+          "metric": "overloadKVAh",
+          "engine": 188.2324394447942,
+          "teamModel": 169,
+          "delta": 19.23243944479421
+        },
+        {
+          "preLoadPct": 90,
+          "inverterShare": 0.7,
+          "strategy": "SMART_DT_AWARE",
+          "metric": "peakPct",
+          "engine": 136.6016358606535,
+          "teamModel": 136,
+          "delta": 0.601635860653488
+        },
+        {
+          "preLoadPct": 90,
+          "inverterShare": 0.7,
+          "strategy": "SMART_DT_AWARE",
+          "metric": "minAbove120",
+          "engine": 48.94444444444444,
+          "teamModel": 40,
+          "delta": 8.944444444444443
+        },
+        {
+          "preLoadPct": 90,
+          "inverterShare": 0.7,
+          "strategy": "SMART_DT_AWARE",
+          "metric": "overloadKVAh",
+          "engine": 113.84606249779351,
+          "teamModel": 87,
+          "delta": 26.84606249779351
+        }
+      ]
+    },
+    {
+      "runs": 20,
+      "seed": 2026,
+      "median": 44.132886048273484,
+      "p10": 23.90603942772678,
+      "p90": 94.1090913764,
+      "sensitivity": [
+        {
+          "preLoadPct": 70,
+          "inverterShare": 0.3,
+          "strategy": "NO_CONTROL",
+          "metric": "peakPct",
+          "engine": 105.69947746217578,
+          "teamModel": 106,
+          "delta": -0.30052253782422156
+        },
+        {
+          "preLoadPct": 70,
+          "inverterShare": 0.3,
+          "strategy": "NO_CONTROL",
+          "metric": "minAbove120",
+          "engine": 4.844444444444445,
+          "teamModel": 0,
+          "delta": 4.844444444444445
+        },
+        {
+          "preLoadPct": 70,
+          "inverterShare": 0.3,
+          "strategy": "NO_CONTROL",
+          "metric": "overloadKVAh",
+          "engine": 11.439053914099194,
+          "teamModel": 5,
+          "delta": 6.439053914099194
+        },
+        {
+          "preLoadPct": 70,
+          "inverterShare": 0.3,
+          "strategy": "SMART_DT_AWARE",
+          "metric": "peakPct",
+          "engine": 101.36323253628518,
+          "teamModel": 103,
+          "delta": -1.6367674637148184
+        },
+        {
+          "preLoadPct": 70,
+          "inverterShare": 0.3,
+          "strategy": "SMART_DT_AWARE",
+          "metric": "minAbove120",
+          "engine": 1.4777777777777779,
+          "teamModel": 0,
+          "delta": 1.4777777777777779
+        },
+        {
+          "preLoadPct": 70,
+          "inverterShare": 0.3,
+          "strategy": "SMART_DT_AWARE",
+          "metric": "overloadKVAh",
+          "engine": 7.485072451683004,
+          "teamModel": 2,
+          "delta": 5.485072451683004
+        },
+        {
+          "preLoadPct": 70,
+          "inverterShare": 0.5,
+          "strategy": "NO_CONTROL",
+          "metric": "peakPct",
+          "engine": 112.25299554865339,
+          "teamModel": 111,
+          "delta": 1.252995548653388
+        },
+        {
+          "preLoadPct": 70,
+          "inverterShare": 0.5,
+          "strategy": "NO_CONTROL",
+          "metric": "minAbove120",
+          "engine": 10.183333333333334,
+          "teamModel": 0,
+          "delta": 10.183333333333334
+        },
+        {
+          "preLoadPct": 70,
+          "inverterShare": 0.5,
+          "strategy": "NO_CONTROL",
+          "metric": "overloadKVAh",
+          "engine": 19.978456793038543,
+          "teamModel": 12,
+          "delta": 7.978456793038543
+        },
+        {
+          "preLoadPct": 70,
+          "inverterShare": 0.5,
+          "strategy": "SMART_DT_AWARE",
+          "metric": "peakPct",
+          "engine": 104.92018446082908,
+          "teamModel": 105,
+          "delta": -0.07981553917092299
+        },
+        {
+          "preLoadPct": 70,
+          "inverterShare": 0.5,
+          "strategy": "SMART_DT_AWARE",
+          "metric": "minAbove120",
+          "engine": 3.283333333333333,
+          "teamModel": 0,
+          "delta": 3.283333333333333
+        },
+        {
+          "preLoadPct": 70,
+          "inverterShare": 0.5,
+          "strategy": "SMART_DT_AWARE",
+          "metric": "overloadKVAh",
+          "engine": 10.907517680666661,
+          "teamModel": 3,
+          "delta": 7.907517680666661
+        },
+        {
+          "preLoadPct": 70,
+          "inverterShare": 0.7,
+          "strategy": "NO_CONTROL",
+          "metric": "peakPct",
+          "engine": 118.11387732968426,
+          "teamModel": 117,
+          "delta": 1.1138773296842572
+        },
+        {
+          "preLoadPct": 70,
+          "inverterShare": 0.7,
+          "strategy": "NO_CONTROL",
+          "metric": "minAbove120",
+          "engine": 14.13888888888889,
+          "teamModel": 4,
+          "delta": 10.13888888888889
+        },
+        {
+          "preLoadPct": 70,
+          "inverterShare": 0.7,
+          "strategy": "NO_CONTROL",
+          "metric": "overloadKVAh",
+          "engine": 32.44016412480912,
+          "teamModel": 22,
+          "delta": 10.440164124809122
+        },
+        {
+          "preLoadPct": 70,
+          "inverterShare": 0.7,
+          "strategy": "SMART_DT_AWARE",
+          "metric": "peakPct",
+          "engine": 107.77510670972426,
+          "teamModel": 109,
+          "delta": -1.2248932902757446
+        },
+        {
+          "preLoadPct": 70,
+          "inverterShare": 0.7,
+          "strategy": "SMART_DT_AWARE",
+          "metric": "minAbove120",
+          "engine": 5.9,
+          "teamModel": 0,
+          "delta": 5.9
+        },
+        {
+          "preLoadPct": 70,
+          "inverterShare": 0.7,
+          "strategy": "SMART_DT_AWARE",
+          "metric": "overloadKVAh",
+          "engine": 16.514024144227932,
+          "teamModel": 7,
+          "delta": 9.514024144227932
+        },
+        {
+          "preLoadPct": 80,
+          "inverterShare": 0.3,
+          "strategy": "NO_CONTROL",
+          "metric": "peakPct",
+          "engine": 121.64134828241897,
+          "teamModel": 122,
+          "delta": -0.35865171758102576
+        },
+        {
+          "preLoadPct": 80,
+          "inverterShare": 0.3,
+          "strategy": "NO_CONTROL",
+          "metric": "minAbove120",
+          "engine": 18,
+          "teamModel": 13,
+          "delta": 5
+        },
+        {
+          "preLoadPct": 80,
+          "inverterShare": 0.3,
+          "strategy": "NO_CONTROL",
+          "metric": "overloadKVAh",
+          "engine": 40.301627087817096,
+          "teamModel": 31,
+          "delta": 9.301627087817096
+        },
+        {
+          "preLoadPct": 80,
+          "inverterShare": 0.3,
+          "strategy": "SMART_DT_AWARE",
+          "metric": "peakPct",
+          "engine": 116.44829295242663,
+          "teamModel": 116,
+          "delta": 0.4482929524266268
+        },
+        {
+          "preLoadPct": 80,
+          "inverterShare": 0.3,
+          "strategy": "SMART_DT_AWARE",
+          "metric": "minAbove120",
+          "engine": 12.861111111111109,
+          "teamModel": 3,
+          "delta": 9.861111111111109
+        },
+        {
+          "preLoadPct": 80,
+          "inverterShare": 0.3,
+          "strategy": "SMART_DT_AWARE",
+          "metric": "overloadKVAh",
+          "engine": 28.771176988296475,
+          "teamModel": 20,
+          "delta": 8.771176988296475
+        },
+        {
+          "preLoadPct": 80,
+          "inverterShare": 0.5,
+          "strategy": "NO_CONTROL",
+          "metric": "peakPct",
+          "engine": 127.50644116081519,
+          "teamModel": 128,
+          "delta": -0.49355883918481425
+        },
+        {
+          "preLoadPct": 80,
+          "inverterShare": 0.5,
+          "strategy": "NO_CONTROL",
+          "metric": "minAbove120",
+          "engine": 24.92222222222222,
+          "teamModel": 28,
+          "delta": -3.0777777777777793
+        },
+        {
+          "preLoadPct": 80,
+          "inverterShare": 0.5,
+          "strategy": "NO_CONTROL",
+          "metric": "overloadKVAh",
+          "engine": 60.59740342963531,
+          "teamModel": 47,
+          "delta": 13.597403429635307
+        },
+        {
+          "preLoadPct": 80,
+          "inverterShare": 0.5,
+          "strategy": "SMART_DT_AWARE",
+          "metric": "peakPct",
+          "engine": 118.81209866815905,
+          "teamModel": 119,
+          "delta": -0.1879013318409477
+        },
+        {
+          "preLoadPct": 80,
+          "inverterShare": 0.5,
+          "strategy": "SMART_DT_AWARE",
+          "metric": "minAbove120",
+          "engine": 14.905555555555559,
+          "teamModel": 7,
+          "delta": 7.9055555555555586
+        },
+        {
+          "preLoadPct": 80,
+          "inverterShare": 0.5,
+          "strategy": "SMART_DT_AWARE",
+          "metric": "overloadKVAh",
+          "engine": 36.909228294679764,
+          "teamModel": 26,
+          "delta": 10.909228294679764
+        },
+        {
+          "preLoadPct": 80,
+          "inverterShare": 0.7,
+          "strategy": "NO_CONTROL",
+          "metric": "peakPct",
+          "engine": 134.71968047057672,
+          "teamModel": 135,
+          "delta": -0.28031952942328076
+        },
+        {
+          "preLoadPct": 80,
+          "inverterShare": 0.7,
+          "strategy": "NO_CONTROL",
+          "metric": "minAbove120",
+          "engine": 38.46111111111111,
+          "teamModel": 40,
+          "delta": -1.5388888888888914
+        },
+        {
+          "preLoadPct": 80,
+          "inverterShare": 0.7,
+          "strategy": "NO_CONTROL",
+          "metric": "overloadKVAh",
+          "engine": 91.00964281526376,
+          "teamModel": 77,
+          "delta": 14.00964281526376
+        },
+        {
+          "preLoadPct": 80,
+          "inverterShare": 0.7,
+          "strategy": "SMART_DT_AWARE",
+          "metric": "peakPct",
+          "engine": 122.28245596689496,
+          "teamModel": 122,
+          "delta": 0.28245596689495756
+        },
+        {
+          "preLoadPct": 80,
+          "inverterShare": 0.7,
+          "strategy": "SMART_DT_AWARE",
+          "metric": "minAbove120",
+          "engine": 18.73888888888889,
+          "teamModel": 12,
+          "delta": 6.738888888888891
+        },
+        {
+          "preLoadPct": 80,
+          "inverterShare": 0.7,
+          "strategy": "SMART_DT_AWARE",
+          "metric": "overloadKVAh",
+          "engine": 48.473589283951355,
+          "teamModel": 39,
+          "delta": 9.473589283951355
+        },
+        {
+          "preLoadPct": 90,
+          "inverterShare": 0.3,
+          "strategy": "NO_CONTROL",
+          "metric": "peakPct",
+          "engine": 136.79096467970373,
+          "teamModel": 137,
+          "delta": -0.20903532029626604
+        },
+        {
+          "preLoadPct": 90,
+          "inverterShare": 0.3,
+          "strategy": "NO_CONTROL",
+          "metric": "minAbove120",
+          "engine": 46.93333333333333,
+          "teamModel": 42,
+          "delta": 4.93333333333333
+        },
+        {
+          "preLoadPct": 90,
+          "inverterShare": 0.3,
+          "strategy": "NO_CONTROL",
+          "metric": "overloadKVAh",
+          "engine": 103.3953743924839,
+          "teamModel": 78,
+          "delta": 25.3953743924839
+        },
+        {
+          "preLoadPct": 90,
+          "inverterShare": 0.3,
+          "strategy": "SMART_DT_AWARE",
+          "metric": "peakPct",
+          "engine": 130.65459211395304,
+          "teamModel": 131,
+          "delta": -0.3454078860469565
+        },
+        {
+          "preLoadPct": 90,
+          "inverterShare": 0.3,
+          "strategy": "SMART_DT_AWARE",
+          "metric": "minAbove120",
+          "engine": 27.988888888888887,
+          "teamModel": 32,
+          "delta": -4.011111111111113
+        },
+        {
+          "preLoadPct": 90,
+          "inverterShare": 0.3,
+          "strategy": "SMART_DT_AWARE",
+          "metric": "overloadKVAh",
+          "engine": 78.80840127001723,
+          "teamModel": 53,
+          "delta": 25.808401270017228
+        },
+        {
+          "preLoadPct": 90,
+          "inverterShare": 0.5,
+          "strategy": "NO_CONTROL",
+          "metric": "peakPct",
+          "engine": 143.72722444597832,
+          "teamModel": 143,
+          "delta": 0.7272244459783224
+        },
+        {
+          "preLoadPct": 90,
+          "inverterShare": 0.5,
+          "strategy": "NO_CONTROL",
+          "metric": "minAbove120",
+          "engine": 65.26666666666668,
+          "teamModel": 50,
+          "delta": 15.26666666666668
+        },
+        {
+          "preLoadPct": 90,
+          "inverterShare": 0.5,
+          "strategy": "NO_CONTROL",
+          "metric": "overloadKVAh",
+          "engine": 137.10815194299363,
+          "teamModel": 118,
+          "delta": 19.10815194299363
+        },
+        {
+          "preLoadPct": 90,
+          "inverterShare": 0.5,
+          "strategy": "SMART_DT_AWARE",
+          "metric": "peakPct",
+          "engine": 133.43309459070247,
+          "teamModel": 133,
+          "delta": 0.43309459070246703
+        },
+        {
+          "preLoadPct": 90,
+          "inverterShare": 0.5,
+          "strategy": "SMART_DT_AWARE",
+          "metric": "minAbove120",
+          "engine": 31.14444444444444,
+          "teamModel": 35,
+          "delta": -3.8555555555555614
+        },
+        {
+          "preLoadPct": 90,
+          "inverterShare": 0.5,
+          "strategy": "SMART_DT_AWARE",
+          "metric": "overloadKVAh",
+          "engine": 90.8661566308782,
+          "teamModel": 67,
+          "delta": 23.866156630878194
+        },
+        {
+          "preLoadPct": 90,
+          "inverterShare": 0.7,
+          "strategy": "NO_CONTROL",
+          "metric": "peakPct",
+          "engine": 151.0580614463856,
+          "teamModel": 150,
+          "delta": 1.058061446385608
+        },
+        {
+          "preLoadPct": 90,
+          "inverterShare": 0.7,
+          "strategy": "NO_CONTROL",
+          "metric": "minAbove120",
+          "engine": 91.75,
+          "teamModel": 79,
+          "delta": 12.75
+        },
+        {
+          "preLoadPct": 90,
+          "inverterShare": 0.7,
+          "strategy": "NO_CONTROL",
+          "metric": "overloadKVAh",
+          "engine": 184.83103199888617,
+          "teamModel": 169,
+          "delta": 15.831031998886175
+        },
+        {
+          "preLoadPct": 90,
+          "inverterShare": 0.7,
+          "strategy": "SMART_DT_AWARE",
+          "metric": "peakPct",
+          "engine": 136.52093398193355,
+          "teamModel": 136,
+          "delta": 0.5209339819335526
+        },
+        {
+          "preLoadPct": 90,
+          "inverterShare": 0.7,
+          "strategy": "SMART_DT_AWARE",
+          "metric": "minAbove120",
+          "engine": 45.705555555555556,
+          "teamModel": 40,
+          "delta": 5.705555555555556
+        },
+        {
+          "preLoadPct": 90,
+          "inverterShare": 0.7,
+          "strategy": "SMART_DT_AWARE",
+          "metric": "overloadKVAh",
+          "engine": 111.73761662066194,
+          "teamModel": 87,
+          "delta": 24.73761662066194
+        }
+      ]
+    }
+  ],
+  "flex": [
+    {
+      "enrolment": 0.25,
+      "enrolledHomes": 42,
+      "firmP90": 9.020078139060518,
+      "averageKVA": 10.665439448548227
+    },
+    {
+      "enrolment": 0.4,
+      "enrolledHomes": 67,
+      "firmP90": 14.463812777233963,
+      "averageKVA": 16.91170778157739
+    },
+    {
+      "enrolment": 0.6,
+      "enrolledHomes": 100,
+      "firmP90": 21.15352155496479,
+      "averageKVA": 24.59047165769592
+    }
+  ]
+}
