@@ -47,7 +47,7 @@ describe("device emulator contracts and safety", () => {
     expect(d.state).toBe("LOCAL_SAFE");
     expect(d.connected).toBe(true);
   });
-  it("rejects an expired command", () => {
+  it("resumes a validated event locally after a temporary link reconnect", () => {\n    const d = createDevice("D1", "H1", DEVICE_SEED, 0.99);\n    acceptCommand(d, base(d.id), 0, true);\n    tickDevice(d, 60, { cloudConnected: false });\n    tickDevice(d, 120, { cloudConnected: true });\n    expect(d.state).toBe("BATTERY_SWITCH");\n    expect(d.event?.eventId).toBe("EV-1");\n  });\n  it("rejects an expired command", () => {
     const d = createDevice("D1", "H1");
     expect(acceptCommand(d, base(d.id), 301, true).reason).toBe("EXPIRED");
   });
