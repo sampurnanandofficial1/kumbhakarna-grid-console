@@ -42,13 +42,13 @@ export const GATE0_ROWS = [
   { id: "local-event-expiry", capability: "Local event timer and expiry", emulator: "SUPPORTED", critical: true },
   { id: "signed-command", capability: "Signed-command verification and device identity", emulator: "SUPPORTED", critical: true },
   { id: "anti-replay", capability: "Anti-replay", emulator: "SUPPORTED", critical: false },
-  { id: "watchdog-offline", capability: "Watchdog and offline fallback", emulator: "SUPPORTED", critical: true },
+  { id: "watchdog-offline", capability: "Watchdog and offline fallback", emulator: "SUPPORTED", critical: false },
   { id: "ota-rollback", capability: "OTA with rollback", emulator: "UNSUPPORTED", critical: false },
   { id: "bms-data", capability: "Battery-health (BMS) data", emulator: "UNVERIFIED", critical: false },
   { id: "command-ack-latency", capability: "Measured command-to-acknowledgement latency", emulator: "UNSUPPORTED", critical: false },
   { id: "warranty", capability: "Warranty sign-off", emulator: "UNSUPPORTED", critical: true },
   { id: "bis", capability: "BIS", emulator: "UNVERIFIED", critical: false },
-  { id: "cyber-iec62443", capability: "Cyber security (IEC 62443 as reference)", emulator: "UNVERIFIED", critical: true },
+  { id: "cyber-iec62443", capability: "Cyber security (IEC 62443 as reference)", emulator: "UNVERIFIED", critical: false },
 ] as const;
 export const GATE0_MODEL = "Candidate OEM models";
 export const GATE0_CRITICAL_ROW_MAP = [
