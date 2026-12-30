@@ -1,6 +1,6 @@
 # Kumbhakarna Grid-Edge Console — agent rules
 
-This is a Lovable-synced TanStack Start repository. Keep the default branch and pushed history intact. Do not force-push, rebase, amend or squash commits already on main. Make one pull request per milestone.
+This is a Lovable-synced TanStack Start repository. Keep the default branch and pushed history intact. Do not force-push, rebase, amend or squash commits already on main. Milestones should be implemented and validated sequentially. The project owner may explicitly authorize direct commits to main; follow the latest explicit user instruction.
 
 ## Product
 A frontend-only prototype for Project Kumbhakarna. It demonstrates:
@@ -21,7 +21,7 @@ A frontend-only prototype for Project Kumbhakarna. It demonstrates:
 - Only permitted network request: Open-Meteo forecast API, client-side, 6-second timeout, visible LIVE or MODELLED fallback badge. All other features must work offline.
 - No Web Workers. Chunk long jobs and yield to the UI with progress/cancel controls.
 - All random values must come from seeded mulberry32; same seed and inputs must reproduce the same result.
-- Every number must carry a provenance label: PUBLISHED, TEAM MODEL, SIMULATED, ILLUSTRATIVE or LIVE. Never present model outputs as field results or sourced facts.
+- Every number must carry a provenance label: PUBLISHED, TEAM MODEL, SIMULATED, ILLUSTRATIVE, LIVE or EMULATED. MEASURED is reserved for independently verified hardware/field evidence and must not be used until such evidence exists. Never present model outputs as field results or sourced facts. EMULATED means device-emulator logic/contracts running in software without hardware validation.
 - Persistent banner: “Prototype · simulated data · not connected to real devices or utility systems”.
 - Schneider Electric logo is permitted only as hackathon credit in the header/footer. Do not use IIM Lucknow, DISCOM or OEM logos; use text credit only for those entities.
 - No personal data, real device connection or utility-system connection.
@@ -34,7 +34,7 @@ A frontend-only prototype for Project Kumbhakarna. It demonstrates:
 - Charger staggering addresses restoration rebound; battery-switch relief addresses the evening ramp.
 - Measure rebound; deferred recharge must not create a synchronised return to grid.
 - Gate 0 requires OEM model-by-model confirmation of telemetry, charge-current control, forced battery mode (if used), latency, fallback, BMS, warranty, BIS and cybersecurity.
-- Label all team-report results as TEAM MODEL and live engine output as SIMULATED. Field performance remains TO VALIDATE until a pilot.
+- Label all team-report results as TEAM MODEL and live engine output as SIMULATED. Device emulator output is EMULATED, not hardware validated. MEASURED remains unused. Field performance remains TO VALIDATE until a pilot.
 
 ## Design
 - Light, white/green, responsive from 360px to 1440px.
@@ -43,5 +43,5 @@ A frontend-only prototype for Project Kumbhakarna. It demonstrates:
 - Charts render only on the client.
 
 ## Quality gates
-Run Bun install, build, lint and Vitest. Smoke-test all eight routes for HTTP 200. Do not commit node_modules, dist, .output, .wrangler, .env files or OS files.
+Run `bun install --frozen-lockfile`, `bun run typecheck`, `bun run build`, `bun run lint` and `bun run test`. Smoke-test all eight routes for HTTP 200. Chart review at 360, 768, 1280 and 1440 px is a separate manual gate. Do not commit node_modules, dist, .output, .wrangler, .env files or OS files.
 Every PR must state changes, commands/results, validation deltas, known gaps and a manual QA checklist.
