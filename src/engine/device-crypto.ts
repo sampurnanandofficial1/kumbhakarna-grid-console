@@ -1,4 +1,5 @@
 import type { DeviceCommand } from "./device";
+import { hashSeed, mulberry32 } from "./rng";
 
 function canonical(value: unknown): string {
   if (Array.isArray(value)) return "[" + value.map(canonical).join(",") + "]";
@@ -29,10 +30,10 @@ export async function verifyDeviceCommand(command: DeviceCommand, publicKey: Cry
 export interface DeviceTransport {\n  transmit(sequence: number): { delivered: boolean; delaySeconds: number; receivedAt: number };\n}\nexport class EmulatedTransport implements DeviceTransport {
   constructor(private readonly seed = 2026, private readonly delaySeconds = 1, private readonly dropRate = 0.02) {}
   transmit(sequence: number): { delivered: boolean; delaySeconds: number; receivedAt: number } {
-    let value = (this.seed ^ Math.imul(sequence + 1, 0x45d9f3b)) >>> 0;
-    value = Math.imul(value ^ (value >>> 16), 0x45d9f3b) >>> 0;
-    const random = (value >>> 0) / 4294967296;
-    return { delivered: random >= this.dropRate, delaySeconds: this.delaySeconds + (value % 4), receivedAt: sequence * 60 + this.delaySeconds + (value % 4) };
+    const random = mulberry32(hashSeed("transport:" + this.seed + ":" + sequence));
+    const dropped = random() < this.dropRate;
+    const delaySeconds = this.delaySeconds + Math.floor(random() * 4);
+    return { delivered: !dropped, delaySeconds, receivedAt: sequence * 60 + delaySeconds };
   }
 }
 export class HardwareTransport {
