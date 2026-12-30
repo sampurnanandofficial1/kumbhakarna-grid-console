@@ -1771,10 +1771,10 @@ function ConsolePage() {
               aria-label="Synthetic feeder schematic with twelve transformer nodes"
             >
               <rect x="10" y="75" width="82" height="56" rx="8" fill="#e9f5ed" stroke="#80b493" />
-              <text x="51" y="98" textAnchor="middle" fontSize="10" fill="#235b37">
+              <text x="51" y="98" textAnchor="middle" fontSize="12" fill="#235b37">
                 11 kV
               </text>
-              <text x="51" y="114" textAnchor="middle" fontSize="9" fill="#52705d">
+              <text x="51" y="114" textAnchor="middle" fontSize="12" fill="#52705d">
                 Substation
               </text>
               <path d="M92 103 H730" stroke="#6c9c7b" strokeWidth="4" strokeLinecap="round" />
@@ -1803,13 +1803,13 @@ function ConsolePage() {
                       x={x}
                       y={top ? 22 : 180}
                       textAnchor="middle"
-                      fontSize="9"
+                      fontSize="12"
                       fontWeight="700"
                       fill="#395344"
                     >
                       {d.id.slice(-4)}
                     </text>
-                    <text x={x} y={top ? 82 : 197} textAnchor="middle" fontSize="8" fill="#64766b">
+                    <text x={x} y={top ? 82 : 197} textAnchor="middle" fontSize="12" fill="#64766b">
                       {d.group === "Treated" ? "T" : "C"}
                     </text>
                   </g>
@@ -2470,7 +2470,7 @@ function EconomicsPage() {
                     textAnchor="end"
                     height={66}
                     tickMargin={8}
-                    tick={{ fontSize: 10 }}
+                    tick={{ fontSize: 12 }}
                   />
                   <YAxis />
                   <Tooltip formatter={(v) => money(Number(v))} />
