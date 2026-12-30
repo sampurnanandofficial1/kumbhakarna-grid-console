@@ -36,7 +36,7 @@ jobs:
             if curl -fsS http://127.0.0.1:4173/ >/dev/null; then break; fi
             sleep 2
           done
-          for route in / /restoration /scenarios /flex /household /console /economics /method; do
+          for route in / /restoration /scenarios /flex /household /console /economics /method /proof; do
             code=$(curl -sS -o /tmp/kumbha-page.html -w '%{http_code}' "http://127.0.0.1:4173$route")
             echo "$route -> $code"
             test "$code" = "200"
