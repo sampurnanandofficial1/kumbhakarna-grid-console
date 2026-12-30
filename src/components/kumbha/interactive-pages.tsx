@@ -2152,7 +2152,7 @@ function ConsolePage() {
                 Open-Meteo.com
               </a>{" "}
               (CC BY 4.0) when LIVE. If unavailable, the clear-sky Haurwitz fallback is used and
-              labelled MODELLED.
+              labelled SIMULATED · clear-sky fallback.
             </p>
           </>
         )}
