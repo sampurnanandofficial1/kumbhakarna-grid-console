@@ -91,6 +91,8 @@ export type DeviceRuntime = {
   minSoc: number;
   maxPowerW: number;
   maxCurrentA: number;
+  chargeCapW: number;
+  chargeCapA: number;
   backedLoadW: number;
   optedOut: boolean;
   connected: boolean;
@@ -124,6 +126,8 @@ export const DEVICE_TRANSITIONS: ReadonlyArray<{
   { from: "CHARGE_LIMITED", event: "RAMP_COMPLETE", to: "CHARGE_NORMAL" },
   { from: "GRID_NORMAL", event: "VALID_BATTERY_SWITCH", to: "EVENT_ARMED" },
   { from: "GRID_NORMAL", event: "CHARGE_CAP", to: "CHARGE_LIMITED" },
+  { from: "CHARGE_LIMITED", event: "CHARGE_CAP", to: "CHARGE_LIMITED" },
+  { from: "CHARGE_NORMAL", event: "CHARGE_CAP", to: "CHARGE_LIMITED" },
   { from: "CHARGE_LIMITED", event: "CHARGE_COMPLETE", to: "CHARGE_NORMAL" },
   { from: "EVENT_ARMED", event: "START_AT", to: "BATTERY_SWITCH" },
   { from: "BATTERY_SWITCH", event: "END_OR_CANCEL", to: "RETURNING" },
@@ -170,6 +174,8 @@ export function createDevice(
     minSoc: 0.65,
     maxPowerW: 900,
     maxCurrentA: 15,
+    chargeCapW: 900,
+    chargeCapA: 15,
     backedLoadW: 360 + Math.round(uniform(r, 0, 100)),
     optedOut: false,
     connected: true,
@@ -357,6 +363,8 @@ export function acceptCommand(
       );
     device.lastTelemetry = telemetry(device);
   } else if (command.action === "CHARGE_CAP") {
+    device.chargeCapW = Math.min(device.chargeCapW, command.powerCapW ?? device.chargeCapW);
+    device.chargeCapA = Math.min(device.chargeCapA, command.currentCapA ?? device.chargeCapA);
     transitionDevice(device, "CHARGE_CAP");
   }
   device.seenNonces.push(command.nonce);
@@ -386,6 +394,7 @@ export function tickDevice(
     device.event = null;
     transitionDevice(device, "WATCHDOG");
     device.returnAt = null;
+    device.lastTelemetry = telemetry(device);
     return response(
       device,
       device.lastResponse?.eventId ?? "WATCHDOG",
@@ -524,7 +533,7 @@ export function advanceRestoration(
 ): { chargeCurrentA: number; gridImportW: number; capApplied: boolean } {
   const fresh =
     advisory !== undefined && now >= advisory.observedAt && now - advisory.observedAt <= TRANSFORMER_CAP_MAX_AGE_MIN * 60;
-  const cap = fresh ? advisory.capW : device.maxPowerW;
+  const cap = Math.min(device.chargeCapW, fresh ? advisory.capW : device.maxPowerW);
   const h: Home = {
     id: 0,
     inv: true,
@@ -554,7 +563,7 @@ export function advanceRestoration(
     "SMART_DT_AWARE",
     previousTransformerLoadPct,
   );
-  const chargeCurrentA = Math.min(device.maxCurrentA, device.maxCurrentA * fraction, cap / 230);
+  const chargeCurrentA = Math.min(device.maxCurrentA, device.chargeCapA, device.maxCurrentA * fraction, cap / 230);
   device.soc = Math.min(0.995, device.soc + (chargeCurrentA * 230 * 0.88) / 1000 / 60 / 1.8);
   if (chargeCurrentA >= device.maxCurrentA * 0.95) transitionDevice(device, "CHARGE_COMPLETE");
   else if (device.state === "RESTORE_WAIT" || device.state === "GRID_NORMAL")
