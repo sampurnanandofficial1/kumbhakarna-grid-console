@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       base_url:
-        description: Optional deployed URL; leave blank to build and test local preview
+        description: Optional deployed URL; leave blank to test local dev server
         required: false
         type: string
 permissions:
@@ -20,15 +20,14 @@ jobs:
           bun-version: latest
       - name: Install app
         run: bun install --frozen-lockfile
-      - name: Build
-        if: ${{ github.event_name == 'pull_request' || inputs.base_url == '' }}
-        run: bun run build
-      - name: Start preview
+      - name: Start dev server
         if: ${{ github.event_name == 'pull_request' || inputs.base_url == '' }}
         run: |
-          bun run preview -- --host 127.0.0.1 --port 4173 > /tmp/preview.log 2>&1 &
-          echo $! > /tmp/preview.pid
-          for i in $(seq 1 60); do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 2; done
+          bun run dev -- --host 127.0.0.1 --port 4173 --strictPort > /tmp/dev.log 2>&1 &
+          echo $! > /tmp/dev.pid
+          for i in $(seq 1 60); do curl -fsS http://127.0.0.1:4173/ >/dev/null && exit 0; sleep 2; done
+          cat /tmp/dev.log
+          exit 1
       - name: Install Playwright in CI only
         run: npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
       - name: Run visual QA
