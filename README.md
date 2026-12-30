@@ -48,7 +48,7 @@ These are engine outputs, not field measurements. The base-cell comparison has t
 
 ## Proof Lab (M2)
 
-The **Proof Lab** is a deterministic, software-only device emulator. It demonstrates ephemeral ECDSA P-256 signed commands, a device-local Reserve Guard, seeded transport timing, restoration charging and 15 shared fault-injection cases. Its Gate 0 decision is **NOT PASSED** because no OEM inverter model, firmware access or hardware-in-the-loop setup is confirmed. Emulator results are EMULATED, not hardware validated. No real inverter, OEM cloud or DISCOM connection is present. See [the generated 15-case fault log](docs/PROOF_TEST_LOG.md).
+The **Proof Lab** is a deterministic, software-only device emulator. It demonstrates ephemeral ECDSA P-256 signed commands, a device-local Reserve Guard, seeded transport timing, restoration charging and 15 shared fault-injection cases. Its Gate 0 decision is **NOT PASSED** because no OEM inverter model, firmware access or hardware-in-the-loop setup is confirmed. Emulator results are EMULATED, not hardware validated. No real inverter, OEM cloud or DISCOM connection is present. See [the generated 15-case fault log](docs/PROOF_TEST_LOG.md). M3 adds responsive and keyboard-accessibility hardening plus automated viewport CSS contracts; pixel-level manual review remains outstanding in [the M3 acceptance record](docs/M3_RESPONSIVE_ACCESSIBILITY.md).
 
 ## Team AA Jewels
 
