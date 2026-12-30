@@ -1,17 +1,42 @@
 import { describe, expect, it } from "vitest";
 import { webcrypto } from "node:crypto";
 import {
-  acceptCommand, createDevice, makeCommand, tickDevice, localReset, DEVICE_POLICY_VERSION,
-  DEVICE_SEED, DEVICE_TRANSITIONS, MAX_RETURN_SHARE_PER_TICK, RETURN_WINDOW_SECONDS, scheduleFleetKillSwitch, runDeviceFaultSuite,
+  acceptCommand,
+  createDevice,
+  makeCommand,
+  tickDevice,
+  localReset,
+  DEVICE_POLICY_VERSION,
+  DEVICE_SEED,
+  DEVICE_TRANSITIONS,
+  MAX_RETURN_SHARE_PER_TICK,
+  RETURN_WINDOW_SECONDS,
+  scheduleFleetKillSwitch,
+  runDeviceFaultSuite,
   type DeviceCommand,
 } from "./device";
-import { createSessionKeyPair, signDeviceCommand, verifyDeviceCommand, EmulatedTransport, HardwareTransport } from "./device-crypto";
+import {
+  createSessionKeyPair,
+  signDeviceCommand,
+  verifyDeviceCommand,
+  EmulatedTransport,
+  HardwareTransport,
+} from "./device-crypto";
 
-const base = (deviceId: string, overrides: Partial<DeviceCommand> = {}) => makeCommand({
-  deviceId, eventId: "EV-1", nonce: "N-1", action: "BATTERY_SWITCH",
-  startAt: 0, endAt: 900, expiresAt: 300, issuedAt: 0,
-  policyVersion: DEVICE_POLICY_VERSION, keyId: "session-1", ...overrides,
-});
+const base = (deviceId: string, overrides: Partial<DeviceCommand> = {}) =>
+  makeCommand({
+    deviceId,
+    eventId: "EV-1",
+    nonce: "N-1",
+    action: "BATTERY_SWITCH",
+    startAt: 0,
+    endAt: 900,
+    expiresAt: 300,
+    issuedAt: 0,
+    policyVersion: DEVICE_POLICY_VERSION,
+    keyId: "session-1",
+    ...overrides,
+  });
 const nodeSubtle = webcrypto.subtle as unknown as SubtleCrypto;
 async function signed(command: DeviceCommand) {
   const pair = await createSessionKeyPair(nodeSubtle);
@@ -21,26 +46,50 @@ describe("device emulator contracts and safety", () => {
   it("passes all fifteen shared fault-injection definitions", () => {
     const results = runDeviceFaultSuite();
     expect(results).toHaveLength(15);
-    expect(results.every((result) => result.passed), JSON.stringify(results, null, 2)).toBe(true);
+    expect(
+      results.every((result) => result.passed),
+      JSON.stringify(results, null, 2),
+    ).toBe(true);
   });
   it("reproduces the same seeded device trace apart from cryptographic signature bytes", () => {
     const simulate = () => {
       const d = createDevice("D-REPRO", "H-REPRO", DEVICE_SEED, 0.99);
-      const command = makeCommand({ deviceId: d.id, eventId: "REPRO", nonce: "N-REPRO", action: "BATTERY_SWITCH", startAt: 0, endAt: 900, expiresAt: 300, issuedAt: 0, policyVersion: DEVICE_POLICY_VERSION, keyId: "session" });
+      const command = makeCommand({
+        deviceId: d.id,
+        eventId: "REPRO",
+        nonce: "N-REPRO",
+        action: "BATTERY_SWITCH",
+        startAt: 0,
+        endAt: 900,
+        expiresAt: 300,
+        issuedAt: 0,
+        policyVersion: DEVICE_POLICY_VERSION,
+        keyId: "session",
+      });
       acceptCommand(d, command, 0, true);
       for (let now = 60; now <= 960; now += 60) tickDevice(d, now);
-      return { state: d.state, soc: d.soc, deliveredKWh: d.deliveredKWh, events: Object.keys(d.acceptedEvents), telemetry: d.lastResponse?.telemetry };
+      return {
+        state: d.state,
+        soc: d.soc,
+        deliveredKWh: d.deliveredKWh,
+        events: Object.keys(d.acceptedEvents),
+        telemetry: d.lastResponse?.telemetry,
+      };
     };
     expect(simulate()).toEqual(simulate());
   });
   it("uses one transition table for the state machine and its diagram", () => {
-    expect(DEVICE_TRANSITIONS.some((x) => x.from === "GRID_NORMAL" && x.to === "EVENT_ARMED")).toBe(true);
+    expect(DEVICE_TRANSITIONS.some((x) => x.from === "GRID_NORMAL" && x.to === "EVENT_ARMED")).toBe(
+      true,
+    );
   });
   it("signs canonical commands with ECDSA P-256/SHA-256 and detects tampering", async () => {
     const d = createDevice("D1", "H1");
     const { pair, command } = await signed(base(d.id));
     expect(await verifyDeviceCommand(command, pair.publicKey, nodeSubtle)).toBe(true);
-    expect(await verifyDeviceCommand({ ...command, endAt: 1200 }, pair.publicKey, nodeSubtle)).toBe(false);
+    expect(await verifyDeviceCommand({ ...command, endAt: 1200 }, pair.publicKey, nodeSubtle)).toBe(
+      false,
+    );
   });
   it("rejects malformed commands", () => {
     const d = createDevice("D1", "H1");
@@ -85,12 +134,16 @@ describe("device emulator contracts and safety", () => {
   it("rejects replayed nonce on a new event", () => {
     const d = createDevice("D1", "H1", DEVICE_SEED, 0.99);
     acceptCommand(d, base(d.id), 0, true);
-    expect(acceptCommand(d, base(d.id, { eventId: "EV-2" }), 1, true).reason).toBe("REPLAYED_NONCE");
+    expect(acceptCommand(d, base(d.id, { eventId: "EV-2" }), 1, true).reason).toBe(
+      "REPLAYED_NONCE",
+    );
   });
   it("rejects bad signatures and unknown keys, and counts anomalies", () => {
     const d = createDevice("D1", "H1");
     expect(acceptCommand(d, base(d.id), 0, false).reason).toBe("BAD_SIGNATURE");
-    expect(acceptCommand(d, base(d.id, { nonce: "N-2" }), 0, true, false).reason).toBe("UNKNOWN_KEY");
+    expect(acceptCommand(d, base(d.id, { nonce: "N-2" }), 0, true, false).reason).toBe(
+      "UNKNOWN_KEY",
+    );
     expect(d.anomalyCount).toBe(2);
     for (let i = 0; i < 3; i++) acceptCommand(d, base(d.id, { nonce: "RATE-" + i }), 0, false);
     expect(d.rateLimited).toBe(true);
@@ -102,8 +155,13 @@ describe("device emulator contracts and safety", () => {
   });
   it("rejects attempts to lower reserve or exceed current/power limits", () => {
     const d = createDevice("D1", "H1", DEVICE_SEED, 0.99);
-    expect(acceptCommand(d, base(d.id, { reserveFloor: 0.5 }), 0, true).reason).toBe("POLICY_VIOLATION");
-    expect(acceptCommand(d, base(d.id, { eventId: "EV-2", nonce: "N-2", powerCapW: 1200 }), 0, true).reason).toBe("CAP_ABOVE_LIMIT");
+    expect(acceptCommand(d, base(d.id, { reserveFloor: 0.5 }), 0, true).reason).toBe(
+      "POLICY_VIOLATION",
+    );
+    expect(
+      acceptCommand(d, base(d.id, { eventId: "EV-2", nonce: "N-2", powerCapW: 1200 }), 0, true)
+        .reason,
+    ).toBe("CAP_ABOVE_LIMIT");
   });
   it("honours opt-out within one tick and staggers the return", () => {
     const d = createDevice("D1", "H1", DEVICE_SEED, 0.99);
@@ -130,7 +188,19 @@ describe("device emulator contracts and safety", () => {
     expect(d.state).toBe("RETURNING");
     tickDevice(d, returnAt);
     expect(d.state).toBe("LOCKED_OUT");
-    expect(acceptCommand(d, base(d.id, { eventId: "EV-2", nonce: "N-2", startAt: returnAt + 1, issuedAt: returnAt + 1 }), returnAt + 1, true).reason).toBe("LOCKED_OUT");
+    expect(
+      acceptCommand(
+        d,
+        base(d.id, {
+          eventId: "EV-2",
+          nonce: "N-2",
+          startAt: returnAt + 1,
+          issuedAt: returnAt + 1,
+        }),
+        returnAt + 1,
+        true,
+      ).reason,
+    ).toBe("LOCKED_OUT");
     localReset(d);
     expect(d.state).toBe("GRID_NORMAL");
   });
@@ -155,7 +225,9 @@ describe("device emulator contracts and safety", () => {
     const a = new EmulatedTransport(DEVICE_SEED);
     const b = new EmulatedTransport(DEVICE_SEED);
     expect(a.transmit(4)).toEqual(b.transmit(4));
-    expect(() => new HardwareTransport().transmit()).toThrow("not implemented: no hardware connected");
+    expect(() => new HardwareTransport().transmit()).toThrow(
+      "not implemented: no hardware connected",
+    );
     expect(MAX_RETURN_SHARE_PER_TICK).toBe(0.2);
     expect(RETURN_WINDOW_SECONDS).toBe(60);
   });

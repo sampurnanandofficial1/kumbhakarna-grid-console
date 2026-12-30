@@ -72,7 +72,8 @@ import {
   ProvenanceBadge,
 } from "./ui";
 
-type PageId = "restoration" | "scenarios" | "flex" | "household" | "console" | "economics" | "proof";
+type PageId =
+  "restoration" | "scenarios" | "flex" | "household" | "console" | "economics" | "proof";
 const money = (v: number) =>
   "₹" +
   new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 }).format(Number.isFinite(v) ? v : 0);
