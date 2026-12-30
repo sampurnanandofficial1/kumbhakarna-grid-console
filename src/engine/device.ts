@@ -101,9 +101,10 @@ export const DEVICE_TRANSITIONS: ReadonlyArray<{ from: DeviceState; event: strin
   { from: "RETURNING", event: "LINK_LOST_RETURN", to: "LOCAL_SAFE" },
   { from: "GRID_NORMAL", event: "CLOUD_LOST", to: "LOCAL_SAFE" },
   { from: "LOCAL_SAFE", event: "CLOUD_RESTORED", to: "GRID_NORMAL" },
-  { from: "LOCAL_SAFE", event: "CLOUD_RESTORED", to: "GRID_NORMAL" },
   { from: "BATTERY_SWITCH", event: "KILL_SWITCH", to: "RETURNING" },
   { from: "EVENT_ARMED", event: "KILL_SWITCH", to: "RETURNING" },
+  { from: "GRID_NORMAL", event: "KILL_SWITCH", to: "RETURNING" },
+  { from: "CHARGE_LIMITED", event: "KILL_SWITCH", to: "RETURNING" },
   { from: "LOCKED_OUT", event: "LOCAL_RESET", to: "GRID_NORMAL" },
   { from: "BATTERY_SWITCH", event: "WATCHDOG", to: "GRID_NORMAL" },
   { from: "GRID_NORMAL", event: "WATCHDOG", to: "GRID_NORMAL" },
@@ -210,6 +211,11 @@ export function tickDevice(device: DeviceRuntime, now: number, options: { cloudC
     device.bufferedTelemetry.length = 0;
   }
   if (device.event && device.state === "EVENT_ARMED" && now >= device.event.startAt) transitionDevice(device, "START_AT");
+  if (device.event && device.optedOut && device.state !== "RETURNING") {
+      const eventId = device.event.eventId;
+      device.event = null; transitionDevice(device, "END_OR_CANCEL"); device.returnAt = now + 1 + (hashSeed(device.id) % 59000) / 1000;
+      return response(device, eventId, "ENDED_EARLY", "HOUSEHOLD_OVERRIDE", now);
+  }
   if (device.event && device.state === "BATTERY_SWITCH") {
     if (device.optedOut) {
       device.event = null; transitionDevice(device, "END_OR_CANCEL"); device.returnAt = now + 1 + (hashSeed(device.id) % 59000) / 1000;
