@@ -77,6 +77,7 @@ export type DeviceRuntime = {
   acceptedEvents: Record<string, DeviceResponse>;
   seenNonces: string[];
   anomalyCount: number;
+  rateLimited: boolean;
   bufferedTelemetry: DeviceTelemetry[];
   deliveredKWh: number;
   lastResponse: DeviceResponse | null;
@@ -91,12 +92,19 @@ export const DEVICE_TRANSITIONS: ReadonlyArray<{ from: DeviceState; event: strin
   { from: "EVENT_ARMED", event: "START_AT", to: "BATTERY_SWITCH" },
   { from: "BATTERY_SWITCH", event: "END_OR_CANCEL", to: "RETURNING" },
   { from: "BATTERY_SWITCH", event: "RESERVE_REACHED", to: "RETURNING" },
-  { from: "RETURNING", event: "JITTER_ELAPSED", to: "GRID_NORMAL" },
+  { from: "RETURNING", event: "STAGGERED_RETURN", to: "GRID_NORMAL" },
+  { from: "RETURNING", event: "LOCKOUT_TIMER", to: "LOCKED_OUT" },
+  { from: "RETURNING", event: "LINK_LOST_RETURN", to: "LOCAL_SAFE" },
   { from: "GRID_NORMAL", event: "CLOUD_LOST", to: "LOCAL_SAFE" },\n  { from: "LOCAL_SAFE", event: "CLOUD_RESTORED", to: "GRID_NORMAL" },
   { from: "LOCAL_SAFE", event: "CLOUD_RESTORED", to: "GRID_NORMAL" },
-  { from: "BATTERY_SWITCH", event: "KILL_SWITCH", to: "LOCKED_OUT" },
+  { from: "BATTERY_SWITCH", event: "KILL_SWITCH", to: "RETURNING" },
+  { from: "EVENT_ARMED", event: "KILL_SWITCH", to: "RETURNING" },
   { from: "LOCKED_OUT", event: "LOCAL_RESET", to: "GRID_NORMAL" },
   { from: "BATTERY_SWITCH", event: "WATCHDOG", to: "GRID_NORMAL" },
+  { from: "GRID_NORMAL", event: "WATCHDOG", to: "GRID_NORMAL" },
+  { from: "EVENT_ARMED", event: "WATCHDOG", to: "GRID_NORMAL" },
+  { from: "GRID_NORMAL", event: "JITTER_ELAPSED", to: "CHARGE_LIMITED" },
+  { from: "RESTORE_WAIT", event: "JITTER_ELAPSED", to: "CHARGE_LIMITED" },
 ];
 export function transitionDevice(device: DeviceRuntime, event: string): boolean {\n  const transition = DEVICE_TRANSITIONS.find((item) => item.from === device.state && item.event === event);\n  if (!transition) return false;\n  device.state = transition.to;\n  return true;\n}\nexport function createDevice(id: string, homeId: string, seed = DEVICE_SEED, soc = 0.92): DeviceRuntime {
   const r = mulberry32(hashSeed("device:" + seed + ":" + id));
@@ -104,7 +112,7 @@ export function transitionDevice(device: DeviceRuntime, event: string): boolean 
     id, homeId, state: "GRID_NORMAL", soc, reserveFloor: 0.65, minSoc: 0.65,
     maxPowerW: 900, maxCurrentA: 15, backedLoadW: 360 + Math.round(uniform(r, 0, 100)),
     optedOut: false, connected: true, lockedOut: false, returnAt: null, event: null,
-    acceptedEvents: {}, seenNonces: [], anomalyCount: 0, bufferedTelemetry: [],
+    acceptedEvents: {}, seenNonces: [], anomalyCount: 0, rateLimited: false, bufferedTelemetry: [],
     deliveredKWh: 0, lastResponse: null,
   };
 }
@@ -159,11 +167,12 @@ export function acceptCommand(device: DeviceRuntime, command: DeviceCommand, now
     device.event = { eventId: command.eventId, startAt: command.startAt, endAt: command.endAt, powerCapW: command.powerCapW, currentCapA: command.currentCapA };
     transitionDevice(device, "VALID_BATTERY_SWITCH");
   } else if (command.action === "KILL_SWITCH") {
-    device.lockedOut = true; device.state = "LOCKED_OUT"; device.event = null;
+    device.lockedOut = true; device.event = null; transitionDevice(device, "KILL_SWITCH");
     device.returnAt = now + 1 + Math.floor((hashSeed(device.id) % 59000) / 1000);
   } else if (command.action === "CANCEL") {
+    if (!device.event || device.event.eventId !== command.eventId) return response(device, command.eventId, "REJECTED", "MALFORMED", now);
     device.event = null; transitionDevice(device, "END_OR_CANCEL");
-    device.returnAt = now + 1 + Math.floor(hashSeed(device.id + command.nonce) % 59000);
+    device.returnAt = now + 1 + Math.floor((hashSeed(device.id + command.nonce) % 59000) / 1000);
   } else if (command.action === "CHARGE_CAP") {
     transitionDevice(device, "CHARGE_CAP");
   }
@@ -203,7 +212,7 @@ export function tickDevice(device: DeviceRuntime, now: number, options: { cloudC
     if (!device.connected) device.bufferedTelemetry.push(t);
     if (now >= device.event.endAt) {
       const eventId = device.event.eventId;
-      device.event = null; device.state = "RETURNING";
+      device.event = null; transitionDevice(device, "END_OR_CANCEL");
       device.returnAt = now + 1 + (hashSeed(device.id) % 59000) / 1000;
       return response(device, eventId, "COMPLETED", "ENDED_AT_EXPIRY", now);
     }
@@ -328,9 +337,11 @@ export function runDeviceFaultCase(id: (typeof DEVICE_FAULT_CASES)[number]["id"]
     }
     case "F11": {
       const x = acceptCommand(d, cmd({ eventId: "EV-KILL", nonce: "N-KILL", action: "KILL_SWITCH" }), 0, true);
-      const blocked = acceptCommand(d, cmd({ eventId: "EV-BLOCK", nonce: "N-BLOCK" }), 1, true);
-      observed = x.status + "; next " + blocked.reason + "; reset locally";
-      passed = d.state === "LOCKED_OUT" && blocked.reason === "LOCKED_OUT" && (d.returnAt ?? 999999) - 0 <= RETURN_WINDOW_SECONDS;
+      const scheduled = d.returnAt ?? 999999;
+      tickDevice(d, scheduled);
+      const blocked = acceptCommand(d, cmd({ eventId: "EV-BLOCK", nonce: "N-BLOCK", startAt: scheduled + 1, issuedAt: scheduled + 1 }), scheduled + 1, true);
+      observed = x.status + "; next " + blocked.reason + "; local reset required";
+      passed = d.state === "LOCKED_OUT" && blocked.reason === "LOCKED_OUT" && scheduled <= RETURN_WINDOW_SECONDS;
       localReset(d); passed = passed && d.state === "GRID_NORMAL"; log = "remote reset unavailable"; break;
     }
     case "F12": {
