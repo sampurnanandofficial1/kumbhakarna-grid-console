@@ -36,9 +36,9 @@ try{
   const page=await browser.newPage();await page.setViewportSize({width,height:900});await page.route(/api\.open-meteo\.com/,r=>r.abort());await page.goto(baseUrl+state.route,{waitUntil:"networkidle"});
   const button=page.getByRole("button",{name:state.button}).first();
   if(await button.count()) await button.click({timeout:3000}); else { report.failures.push({route:state.route,width,label:state.label,error:"Interactive control not found"}); await page.close(); continue; }
-  if(state.label==="Run proof"){for(let i=0;i<7;i++){const counter=page.locator("text=/step \\d+\\/8/i").first();const before=await counter.textContent().catch(()=>"");const next=page.getByRole("button",{name:/next/i}).first();if(await next.count())await next.click().catch(()=>{});await page.waitForFunction((prev)=>{const e=[...document.querySelectorAll("body *")].find(x=>x.children.length===0&&/step \\d+\\/8/i.test(x.textContent||""));return !!e&&e.textContent!==prev;},before,{timeout:5000}).catch(()=>{});}}
+  if(state.label==="Run proof"){for(let i=0;i<7;i++){const counter=page.getByText(/step \d+\/8/i).first();const before=await counter.textContent().catch(()=>"");const next=page.getByRole("button",{name:/next/i}).first();if(await next.count())await next.click().catch(()=>{});await page.waitForFunction((prev)=>{const e=[...document.querySelectorAll("body *")].find(x=>x.children.length===0&&/step \d+\/8/i.test(x.textContent||""));return !!e&&e.textContent!==prev;},before,{timeout:5000}).catch(()=>{});}}
   const ready=state.label==="Run proof"?page.locator(".proof-step h3"):state.route==="/scenarios"?page.locator(".scenario-results, .chart-wrap, .result-panel").first():page.locator(".chart-wrap, .proof-chart, .result-panel, [data-testid*=result]").first();
-  await ready.waitFor({state:"visible",timeout:state.route==="/scenarios"?30000:10000}).catch(()=>{});\n  await inspect(page,state.route,width,state.label,false);await page.close();
+  await ready.waitFor({state:"visible",timeout:state.route==="/scenarios"?30000:10000}).catch(()=>{}); await inspect(page,state.route,width,state.label,false); await page.close();
  }
 }finally{await browser.close();}
 await fs.writeFile("visual-qa-report.json",JSON.stringify(report,null,2));
