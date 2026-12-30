@@ -27,7 +27,10 @@ export async function verifyDeviceCommand(command: DeviceCommand, publicKey: Cry
   const signature = new Uint8Array(command.signature.match(/.{2}/g)?.map((x) => Number.parseInt(x, 16)) ?? []);
   return subtle.verify({ name: "ECDSA", hash: "SHA-256" }, publicKey, signature, bytes);
 }
-export interface DeviceTransport {\n  transmit(sequence: number): { delivered: boolean; delaySeconds: number; receivedAt: number };\n}\nexport class EmulatedTransport implements DeviceTransport {
+export interface DeviceTransport {
+  transmit(sequence: number): { delivered: boolean; delaySeconds: number; receivedAt: number };
+}
+export class EmulatedTransport implements DeviceTransport {
   constructor(private readonly seed = 2026, private readonly delaySeconds = 1, private readonly dropRate = 0.02) {}
   transmit(sequence: number): { delivered: boolean; delaySeconds: number; receivedAt: number } {
     const random = mulberry32(hashSeed("transport:" + this.seed + ":" + sequence));
