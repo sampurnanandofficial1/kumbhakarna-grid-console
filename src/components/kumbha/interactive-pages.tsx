@@ -2573,5 +2573,9 @@ export function InteractivePage({ page }: { page: PageId }) {
       return <ConsolePage />;
     case "economics":
       return <EconomicsPage />;
+    case "proof":
+      return <ProofLab />;
+    default:
+      return null;
   }
 }
