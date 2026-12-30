@@ -30,7 +30,8 @@ import { reference } from "../../data/reference";
 import { Link } from "@tanstack/react-router";
 import evidence from "../../data/m1-evidence.json";
 import { validationRows } from "../../engine/reconciliation";
-import { AggregatorPositioning } from "./positioning";\nimport { ProofLab } from "./proof-lab";
+import { AggregatorPositioning } from "./positioning";
+import { ProofLab } from "./proof-lab";
 import { FLEX_PF_DISCLOSURE } from "../../data/positioning";
 import { PARAMS, type StrategyKey } from "../../engine/params";
 import {
