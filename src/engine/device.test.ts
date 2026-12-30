@@ -20,6 +20,7 @@ import {
   createSessionKeyPair,
   signDeviceCommand,
   verifyDeviceCommand,
+  EmulatedDeviceKeyring,
   EmulatedTransport,
   HardwareTransport,
 } from "./device-crypto";
@@ -95,6 +96,16 @@ describe("device emulator contracts and safety", () => {
     expect(await verifyDeviceCommand({ ...command, endAt: 1200 }, pair.publicKey, nodeSubtle)).toBe(
       false,
     );
+  });
+  it("stores only the ephemeral public key against the emulated device identity", async () => {
+    const d = createDevice("D-KEYRING", "H-KEYRING");
+    const command = base(d.id);
+    const { pair, command: signedCommand } = await signed(command);
+    const keyring = new EmulatedDeviceKeyring();
+    keyring.register(d.id, command.keyId, pair.publicKey);
+    expect(await keyring.verify(signedCommand, nodeSubtle)).toBe(true);
+    expect(await keyring.verify({ ...signedCommand, keyId: "unknown" }, nodeSubtle)).toBe(false);
+    expect(keyring.has(d.id, command.keyId)).toBe(true);
   });
   it("rejects malformed commands", () => {
     const d = createDevice("D1", "H1");
