@@ -236,3 +236,6 @@ input[type="range"]::-moz-range-thumb{width:24px;height:24px}
 .gate0-model-table td{min-width:110px}
 .chart-wrap.proof-chart{height:220px;width:100%;min-width:0;overflow:hidden}
 @media(max-width:620px){.chart-wrap.proof-chart{height:190px}.gate0-model-table{min-width:900px}}
+
+.release-marker{display:inline-flex;align-items:center;min-height:24px;font-size:11px;color:#5E6B63;margin-left:12px;white-space:nowrap}
+@media(max-width:620px){.release-marker{margin-left:0;flex-basis:100%;font-size:11px}}
