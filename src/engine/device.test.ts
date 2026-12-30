@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { webcrypto } from "node:crypto";
-import { runDeviceFaultSuite } from "./device";
+import { runDeviceFaultSuite, makeCommand, acceptCommand, tickDevice, createDevice, DEVICE_POLICY_VERSION, DEVICE_SEED } from "./device";
 import {
   acceptCommand, createDevice, makeCommand, tickDevice, localReset, DEVICE_POLICY_VERSION,
   DEVICE_SEED, DEVICE_TRANSITIONS, MAX_RETURN_SHARE_PER_TICK, RETURN_WINDOW_SECONDS, scheduleFleetKillSwitch,
@@ -22,6 +22,16 @@ describe("device emulator contracts and safety", () => {
     const results = runDeviceFaultSuite();
     expect(results).toHaveLength(15);
     expect(results.every((result) => result.passed), JSON.stringify(results, null, 2)).toBe(true);
+  });
+  it("reproduces the same seeded device trace apart from cryptographic signature bytes", () => {
+    const simulate = () => {
+      const d = createDevice("D-REPRO", "H-REPRO", DEVICE_SEED, 0.99);
+      const command = makeCommand({ deviceId: d.id, eventId: "REPRO", nonce: "N-REPRO", action: "BATTERY_SWITCH", startAt: 0, endAt: 900, expiresAt: 300, issuedAt: 0, policyVersion: DEVICE_POLICY_VERSION, keyId: "session" });
+      acceptCommand(d, command, 0, true);
+      for (let now = 60; now <= 960; now += 60) tickDevice(d, now);
+      return { state: d.state, soc: d.soc, deliveredKWh: d.deliveredKWh, events: Object.keys(d.acceptedEvents), telemetry: d.lastResponse?.telemetry };
+    };
+    expect(simulate()).toEqual(simulate());
   });
   it("uses one transition table for the state machine and its diagram", () => {
     expect(DEVICE_TRANSITIONS.some((x) => x.from === "GRID_NORMAL" && x.to === "EVENT_ARMED")).toBe(true);
