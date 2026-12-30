@@ -179,7 +179,7 @@ export function acceptCommand(device: DeviceRuntime, command: DeviceCommand, now
   if (command.action === "BATTERY_SWITCH") {
     const guard = reserveGuard(device.soc, device.backedLoadW / 1000, 1, 1, (command.endAt - now) / 60, device.reserveFloor, 1);
     if (!guard.eligible) return response(device, command.eventId, "REJECTED", "BELOW_RESERVE", now);
-    device.event = { eventId: command.eventId, startAt: command.startAt, endAt: command.endAt, powerCapW: command.powerCapW, currentCapA: command.currentCapA };
+    device.event = { eventId: command.eventId, startAt: command.startAt, endAt: command.endAt, ...(command.powerCapW !== undefined ? { powerCapW: command.powerCapW } : {}), ...(command.currentCapA !== undefined ? { currentCapA: command.currentCapA } : {}) };
     transitionDevice(device, "VALID_BATTERY_SWITCH");
   } else if (command.action === "KILL_SWITCH") {
     device.lockedOut = true; device.event = null; transitionDevice(device, "KILL_SWITCH");
