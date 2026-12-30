@@ -4,6 +4,9 @@ on:
     branches: [main]
   push:
     branches: [main]
+concurrency:
+  group: quality-gates-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: write
 jobs:
@@ -51,7 +54,13 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          if ! git diff --cached --quiet; then
-            git commit -m "chore: format prototype source"
-            git push origin HEAD:main
+          if git diff --cached --quiet; then
+            echo "No formatter changes to commit."
+            exit 0
           fi
+          git commit -m "chore: format prototype source"
+          for attempt in 1 2; do
+            git pull --rebase origin main && git push origin HEAD:main && exit 0
+            if [ "$attempt" -eq 2 ]; then exit 1; fi
+            sleep 5
+          done
