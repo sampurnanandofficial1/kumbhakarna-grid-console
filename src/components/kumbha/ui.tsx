@@ -276,6 +276,17 @@ export function AppShell({ children }: { children: ReactNode }) {
     hydrateDemoStore();
   }, []);
   const openTour = () => setTour(true);
+  useEffect(() => {
+    if (!menu) return undefined;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMenu(false);
+        triggerRef.current?.focus();
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [menu]);
   const closeTour = () => setTour(false);
   const goToStep = (step: number) => setDemoState({ tourStep: Math.max(0, Math.min(7, step)) });
   const currentStep = tourSteps[store.tourStep] ?? tourSteps[0];
@@ -355,7 +366,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <span>Grid-Edge Console</span>
             </div>
           </div>
-          <nav className="desktop-nav">
+          <nav className="desktop-nav" aria-label="Primary navigation">
             {nav.map(([href, label]) => (
               <InternalLink
                 key={href}
@@ -371,7 +382,9 @@ export function AppShell({ children }: { children: ReactNode }) {
             </button>
             <button
               className="icon-btn mobile-menu"
-              aria-label="Open navigation"
+              aria-label={menu ? "Close navigation" : "Open navigation"}
+              aria-expanded={menu}
+              aria-controls="mobile-primary-navigation"
               onClick={() => setMenu(!menu)}
             >
               {menu ? <X /> : <Menu />}
@@ -382,7 +395,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </header>
         {menu && (
-          <div className="mobile-nav">
+          <nav className="mobile-nav" id="mobile-primary-navigation" aria-label="Mobile primary navigation">
             {nav.map(([href, label]) => (
               <InternalLink
                 key={href}
@@ -401,7 +414,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             >
               <RotateCcw size={14} /> Reset demo
             </button>
-          </div>
+          </nav>
         )}
         <div className="prototype-banner">
           <span className="pulse-dot" /> Prototype · simulated data · not connected to real devices
