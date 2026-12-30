@@ -12,9 +12,10 @@ const base = (deviceId: string, overrides: Partial<DeviceCommand> = {}) => makeC
   startAt: 0, endAt: 900, expiresAt: 300, issuedAt: 0,
   policyVersion: DEVICE_POLICY_VERSION, keyId: "session-1", ...overrides,
 });
+const nodeSubtle = webcrypto.subtle as unknown as SubtleCrypto;
 async function signed(command: DeviceCommand) {
-  const pair = await createSessionKeyPair(webcrypto.subtle);
-  return { pair, command: await signDeviceCommand(command, pair.privateKey, webcrypto.subtle) };
+  const pair = await createSessionKeyPair(nodeSubtle);
+  return { pair, command: await signDeviceCommand(command, pair.privateKey, nodeSubtle) };
 }
 describe("device emulator contracts and safety", () => {
   it("passes all fifteen shared fault-injection definitions", () => {
@@ -38,8 +39,8 @@ describe("device emulator contracts and safety", () => {
   it("signs canonical commands with ECDSA P-256/SHA-256 and detects tampering", async () => {
     const d = createDevice("D1", "H1");
     const { pair, command } = await signed(base(d.id));
-    expect(await verifyDeviceCommand(command, pair.publicKey, webcrypto.subtle)).toBe(true);
-    expect(await verifyDeviceCommand({ ...command, endAt: 1200 }, pair.publicKey, webcrypto.subtle)).toBe(false);
+    expect(await verifyDeviceCommand(command, pair.publicKey, nodeSubtle)).toBe(true);
+    expect(await verifyDeviceCommand({ ...command, endAt: 1200 }, pair.publicKey, nodeSubtle)).toBe(false);
   });
   it("rejects malformed commands", () => {
     const d = createDevice("D1", "H1");
