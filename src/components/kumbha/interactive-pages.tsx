@@ -2177,8 +2177,9 @@ function EconomicsPage() {
   ];
   const engineCaseEconomics = cases.map((c) => {
     const firmP90 =
-      evidence.flex.find((row) => row.enrolment === (c.id === "prudent" ? 0.25 : c.id === "upside" ? 0.6 : 0.4))
-        ?.firmP90 ?? 0;
+      evidence.flex.find(
+        (row) => row.enrolment === (c.id === "prudent" ? 0.25 : c.id === "upside" ? 0.6 : 0.4),
+      )?.firmP90 ?? 0;
     const economics = calculateEconomics({
       ...input,
       caseId: c.id,
@@ -2393,9 +2394,9 @@ function EconomicsPage() {
                 (item) =>
                   `${item.firmP90.toFixed(2)} kVA / ${item.feePerFirmKWyr === null ? "—" : money(item.feePerFirmKWyr)} per firm kW-year`,
               )
-              .join(" · ")}.
-            Uses the existing calculateEconomics function and the current editable non-capacity assumptions.
-            TEAM MODEL case inputs above remain unchanged.
+              .join(" · ")}
+            . Uses the existing calculateEconomics function and the current editable non-capacity
+            assumptions. TEAM MODEL case inputs above remain unchanged.
           </p>
           <ChartCard
             height={250}
