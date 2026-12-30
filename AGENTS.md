@@ -18,7 +18,7 @@ A frontend-only prototype for Project Kumbhakarna. It demonstrates:
 
 ## Hard constraints
 - Frontend only: no server functions, API routes, edge functions, database, authentication, Supabase, Lovable Cloud, environment variables, secrets or API keys.
-- Only permitted network request: Open-Meteo forecast API, client-side, 6-second timeout, visible LIVE or MODELLED fallback badge. All other features must work offline.
+- Only permitted network request: Open-Meteo forecast API, client-side, 6-second timeout, visible LIVE or SIMULATED clear-sky fallback badge. All other features must work offline.
 - No Web Workers. Chunk long jobs and yield to the UI with progress/cancel controls.
 - All random values must come from seeded mulberry32; same seed and inputs must reproduce the same result.
 - Every number must carry a provenance label: PUBLISHED, TEAM MODEL, SIMULATED, ILLUSTRATIVE, LIVE or EMULATED. verified hardware/field provenance is reserved for independently verified hardware/field evidence and must not be used until such evidence exists. Never present model outputs as field results or sourced facts. EMULATED means device-emulator logic/contracts running in software without hardware validation.
@@ -52,3 +52,11 @@ A frontend-only prototype for Project Kumbhakarna. It demonstrates:
 ## Quality gates
 Run `bun install --frozen-lockfile`, `bun run typecheck`, `bun run build`, `bun run lint` and `bun run test`. Smoke-test all nine routes for HTTP 200. Responsive CSS contracts cover 360, 768, 1280 and 1440 px in Vitest. Pixel-level chart and layout review at those viewports remains a separate manual gate and must be recorded in `docs/M3_RESPONSIVE_ACCESSIBILITY.md`. Do not commit node_modules, dist, .output, .wrangler, .env files or OS files.
 Every PR must state changes, commands/results, validation deltas, known gaps and a manual QA checklist.
+
+## GitHub-only release and evidence workflow
+- Do not use Lovable AI chat. Make all code changes through GitHub branches and pull requests; Lovable syncs and publishes the merged main branch.
+- Every merge to main must bump src/data/release.ts and public/release.json together; the release consistency test must pass.
+- Gate 0 remains NOT PASSED unless gate0Decision returns PASSED from complete, validated BENCH_TEST records for at least one candidate model. Public evidence, retail listings, app-store listings and emulator output never satisfy a critical row.
+- Keep every candidate model status UNVERIFIED until OEM confirmation and physical bench evidence are recorded. Never fabricate bench records.
+- Automated visual QA is evidence only. Manual visual sign-off remains open until docs/VISUAL_QA_RECORD.md is completed by a human reviewer.
+- Work on feature branches and open PRs; do not push directly to main while M3 is in progress.
