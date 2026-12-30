@@ -11,7 +11,7 @@ export function EngineHeadlines() {
       <h2>Engine evidence · not field performance</h2>
       <p className="small-note">
         SIMULATED · seed 2026 · unchanged parameters · base cell 60 runs, flex 200 events, scenario
-        grid 20 runs/cell.
+        grid 4 runs/cell (default); 20 runs/cell is a sensitivity check.
       </p>
       <div className="kpi-grid">
         <KpiCard
