@@ -334,7 +334,7 @@ export function runDeviceFaultCase(id: (typeof DEVICE_FAULT_CASES)[number]["id"]
       localReset(d); passed = passed && d.state === "GRID_NORMAL"; log = "remote reset unavailable"; break;
     }
     case "F12": {
-      d.soc = 0.99; d.backedLoadW = 850; acceptCommand(d, cmd({ endAt: 7200 }), 0, true);
+      d.soc = 0.99; d.backedLoadW = 850; acceptCommand(d, cmd(), 0, true); if (d.event) d.event.endAt = 7200;
       let x: DeviceResponse | null = null;
       for (let t = 60; t <= 7200 && !x; t += 60) x = tickDevice(d, t);
       observed = (x?.reason ?? "no early end") + "; SOC " + d.soc.toFixed(2);
