@@ -9,7 +9,8 @@ export const DEVICE_POLICY_VERSION = "reserve-guard/1.0";
 export const DEVICE_FIRMWARE_VERSION = "emulator-fw/1.0";
 export const DEVICE_SEED = 2026;
 export const TRANSFORMER_CAP_MAX_AGE_MIN = 5;
-export const MAX_RETURN_SHARE_PER_TICK = 0.2;\nexport const MAX_SIGNATURE_FAILURES = 5;
+export const MAX_RETURN_SHARE_PER_TICK = 0.2;
+export const MAX_SIGNATURE_FAILURES = 5;
 export const RETURN_WINDOW_SECONDS = 60;
 export const SIM_TICK_SECONDS = 60;
 
@@ -88,14 +89,18 @@ export const DEVICE_TRANSITIONS: ReadonlyArray<{ from: DeviceState; event: strin
   { from: "ON_BATTERY_OUTAGE", event: "SUPPLY_RESTORED", to: "RESTORE_WAIT" },
   { from: "RESTORE_WAIT", event: "JITTER_ELAPSED", to: "CHARGE_LIMITED" },
   { from: "CHARGE_LIMITED", event: "RAMP_COMPLETE", to: "CHARGE_NORMAL" },
-  { from: "GRID_NORMAL", event: "VALID_BATTERY_SWITCH", to: "EVENT_ARMED" },\n  { from: "GRID_NORMAL", event: "CHARGE_CAP", to: "CHARGE_LIMITED" },\n  { from: "CHARGE_LIMITED", event: "CHARGE_COMPLETE", to: "CHARGE_NORMAL" },
+  { from: "GRID_NORMAL", event: "VALID_BATTERY_SWITCH", to: "EVENT_ARMED" },
+  { from: "GRID_NORMAL", event: "CHARGE_CAP", to: "CHARGE_LIMITED" },
+  { from: "CHARGE_LIMITED", event: "CHARGE_COMPLETE", to: "CHARGE_NORMAL" },
   { from: "EVENT_ARMED", event: "START_AT", to: "BATTERY_SWITCH" },
   { from: "BATTERY_SWITCH", event: "END_OR_CANCEL", to: "RETURNING" },
+  { from: "EVENT_ARMED", event: "END_OR_CANCEL", to: "RETURNING" },
   { from: "BATTERY_SWITCH", event: "RESERVE_REACHED", to: "RETURNING" },
   { from: "RETURNING", event: "STAGGERED_RETURN", to: "GRID_NORMAL" },
   { from: "RETURNING", event: "LOCKOUT_TIMER", to: "LOCKED_OUT" },
   { from: "RETURNING", event: "LINK_LOST_RETURN", to: "LOCAL_SAFE" },
-  { from: "GRID_NORMAL", event: "CLOUD_LOST", to: "LOCAL_SAFE" },\n  { from: "LOCAL_SAFE", event: "CLOUD_RESTORED", to: "GRID_NORMAL" },
+  { from: "GRID_NORMAL", event: "CLOUD_LOST", to: "LOCAL_SAFE" },
+  { from: "LOCAL_SAFE", event: "CLOUD_RESTORED", to: "GRID_NORMAL" },
   { from: "LOCAL_SAFE", event: "CLOUD_RESTORED", to: "GRID_NORMAL" },
   { from: "BATTERY_SWITCH", event: "KILL_SWITCH", to: "RETURNING" },
   { from: "EVENT_ARMED", event: "KILL_SWITCH", to: "RETURNING" },
@@ -106,7 +111,13 @@ export const DEVICE_TRANSITIONS: ReadonlyArray<{ from: DeviceState; event: strin
   { from: "GRID_NORMAL", event: "JITTER_ELAPSED", to: "CHARGE_LIMITED" },
   { from: "RESTORE_WAIT", event: "JITTER_ELAPSED", to: "CHARGE_LIMITED" },
 ];
-export function transitionDevice(device: DeviceRuntime, event: string): boolean {\n  const transition = DEVICE_TRANSITIONS.find((item) => item.from === device.state && item.event === event);\n  if (!transition) return false;\n  device.state = transition.to;\n  return true;\n}\nexport function createDevice(id: string, homeId: string, seed = DEVICE_SEED, soc = 0.92): DeviceRuntime {
+export function transitionDevice(device: DeviceRuntime, event: string): boolean {
+  const transition = DEVICE_TRANSITIONS.find((item) => item.from === device.state && item.event === event);
+  if (!transition) return false;
+  device.state = transition.to;
+  return true;
+}
+export function createDevice(id: string, homeId: string, seed = DEVICE_SEED, soc = 0.92): DeviceRuntime {
   const r = mulberry32(hashSeed("device:" + seed + ":" + id));
   return {
     id, homeId, state: "GRID_NORMAL", soc, reserveFloor: 0.65, minSoc: 0.65,
@@ -150,13 +161,15 @@ function response(device: DeviceRuntime, eventId: string, status: DeviceResponse
 export function acceptCommand(device: DeviceRuntime, command: DeviceCommand, now: number, signatureValid: boolean, keyKnown = true): DeviceResponse {
   if (!commandIsWellFormed(command)) return response(device, command.eventId || "UNKNOWN", "REJECTED", "MALFORMED", now);
   if (command.deviceId !== device.id) return response(device, command.eventId, "REJECTED", "WRONG_DEVICE", now);
-  if (device.rateLimited) return response(device, command.eventId, "REJECTED", "BAD_SIGNATURE", now);\n  if (command.action !== "CANCEL" && command.action !== "KILL_SWITCH" && device.acceptedEvents[command.eventId]) return device.acceptedEvents[command.eventId]!;
+  if (device.rateLimited) return response(device, command.eventId, "REJECTED", "BAD_SIGNATURE", now);
+  if (command.action !== "CANCEL" && command.action !== "KILL_SWITCH" && device.acceptedEvents[command.eventId]) return device.acceptedEvents[command.eventId]!;
   if (device.seenNonces.includes(command.nonce)) return response(device, command.eventId, "REJECTED", "REPLAYED_NONCE", now);
-  if (!keyKnown) { device.anomalyCount++; return response(device, command.eventId, "REJECTED", "UNKNOWN_KEY", now); }
-  if (!signatureValid) { device.anomalyCount++; return response(device, command.eventId, "REJECTED", "BAD_SIGNATURE", now); }
+  if (!keyKnown) { device.anomalyCount++; device.rateLimited = device.anomalyCount >= MAX_SIGNATURE_FAILURES; return response(device, command.eventId, "REJECTED", "UNKNOWN_KEY", now); }
+  if (!signatureValid) { device.anomalyCount++; device.rateLimited = device.anomalyCount >= MAX_SIGNATURE_FAILURES; return response(device, command.eventId, "REJECTED", "BAD_SIGNATURE", now); }
   if (command.issuedAt > now || command.expiresAt < now || command.startAt < now) return response(device, command.eventId, "REJECTED", "EXPIRED", now);
   if (command.policyVersion !== DEVICE_POLICY_VERSION) return response(device, command.eventId, "REJECTED", "POLICY_MISMATCH", now);
-  if (device.lockedOut || device.state === "LOCKED_OUT") return response(device, command.eventId, "REJECTED", "LOCKED_OUT", now);\n  if (!device.connected || device.state === "LOCAL_SAFE") return response(device, command.eventId, "REJECTED", "POLICY_VIOLATION", now);
+  if (device.lockedOut || device.state === "LOCKED_OUT") return response(device, command.eventId, "REJECTED", "LOCKED_OUT", now);
+  if (!device.connected || device.state === "LOCAL_SAFE") return response(device, command.eventId, "REJECTED", "POLICY_VIOLATION", now);
   if (device.optedOut) return response(device, command.eventId, "REJECTED", "HOUSEHOLD_OPTED_OUT", now);
   if (command.reserveFloor !== undefined && command.reserveFloor < device.reserveFloor) return response(device, command.eventId, "REJECTED", "POLICY_VIOLATION", now);
   if (command.powerCapW !== undefined && command.powerCapW > device.maxPowerW) return response(device, command.eventId, "REJECTED", "CAP_ABOVE_LIMIT", now);
@@ -170,6 +183,7 @@ export function acceptCommand(device: DeviceRuntime, command: DeviceCommand, now
     device.lockedOut = true; device.event = null; transitionDevice(device, "KILL_SWITCH");
     device.returnAt = now + 1 + Math.floor((hashSeed(device.id) % 59000) / 1000);
   } else if (command.action === "CANCEL") {
+    if (!device.event || device.event.eventId !== command.eventId) return response(device, command.eventId, "REJECTED", "MALFORMED", now);
     if (!device.event || device.event.eventId !== command.eventId) return response(device, command.eventId, "REJECTED", "MALFORMED", now);
     device.event = null; transitionDevice(device, "END_OR_CANCEL");
     device.returnAt = now + 1 + Math.floor((hashSeed(device.id + command.nonce) % 59000) / 1000);
@@ -190,7 +204,9 @@ export function tickDevice(device: DeviceRuntime, now: number, options: { cloudC
   }
   if (options.cloudConnected === false) device.connected = false;
   if (options.cloudConnected === true && !device.connected) {
-    device.connected = true;\n    if (device.event) device.state = now >= device.event.startAt ? "BATTERY_SWITCH" : "EVENT_ARMED";\n    else if (device.state === "LOCAL_SAFE") transitionDevice(device, "CLOUD_RESTORED");
+    device.connected = true;
+    if (device.event) device.state = now >= device.event.startAt ? "BATTERY_SWITCH" : "EVENT_ARMED";
+    else if (device.state === "LOCAL_SAFE") transitionDevice(device, "CLOUD_RESTORED");
     device.bufferedTelemetry.length = 0;
   }
   if (device.event && device.state === "EVENT_ARMED" && now >= device.event.startAt) transitionDevice(device, "START_AT");
@@ -245,7 +261,8 @@ export function advanceRestoration(device: DeviceRuntime, minute: number, previo
   const fraction = chargerFraction(h, minute, device.soc, "SMART_DT_AWARE", previousTransformerLoadPct);
   const chargeCurrentA = Math.min(device.maxCurrentA, device.maxCurrentA * fraction, (cap / 230));
   device.soc = Math.min(0.995, device.soc + (chargeCurrentA * 230 * 0.88 / 1000) / 60 / 1.8);
-  if (chargeCurrentA >= device.maxCurrentA * 0.95) transitionDevice(device, "CHARGE_COMPLETE");\n  else if (device.state === "RESTORE_WAIT" || device.state === "GRID_NORMAL") transitionDevice(device, "JITTER_ELAPSED");
+  if (chargeCurrentA >= device.maxCurrentA * 0.95) transitionDevice(device, "CHARGE_COMPLETE");
+  else if (device.state === "RESTORE_WAIT" || device.state === "GRID_NORMAL") transitionDevice(device, "JITTER_ELAPSED");
   return { chargeCurrentA, gridImportW: chargeCurrentA * 230, capApplied: fresh };
 }
 
