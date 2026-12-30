@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { webcrypto } from "node:crypto";\nimport { runDeviceFaultSuite } from "./device";
+import { webcrypto } from "node:crypto";
+import { runDeviceFaultSuite } from "./device";
 import {
   acceptCommand, createDevice, makeCommand, tickDevice, localReset, DEVICE_POLICY_VERSION,
   DEVICE_SEED, DEVICE_TRANSITIONS, MAX_RETURN_SHARE_PER_TICK, RETURN_WINDOW_SECONDS, scheduleFleetKillSwitch,
@@ -17,7 +18,12 @@ async function signed(command: DeviceCommand) {
   return { pair, command: await signDeviceCommand(command, pair.privateKey, webcrypto.subtle) };
 }
 describe("device emulator contracts and safety", () => {
-  it("passes all fifteen shared fault-injection definitions", () => {\n    const results = runDeviceFaultSuite();\n    expect(results).toHaveLength(15);\n    expect(results.every((result) => result.passed), JSON.stringify(results, null, 2)).toBe(true);\n  });\n  it("uses one transition table for the state machine and its diagram", () => {
+  it("passes all fifteen shared fault-injection definitions", () => {
+    const results = runDeviceFaultSuite();
+    expect(results).toHaveLength(15);
+    expect(results.every((result) => result.passed), JSON.stringify(results, null, 2)).toBe(true);
+  });
+  it("uses one transition table for the state machine and its diagram", () => {
     expect(DEVICE_TRANSITIONS.some((x) => x.from === "GRID_NORMAL" && x.to === "EVENT_ARMED")).toBe(true);
   });
   it("signs canonical commands with ECDSA P-256/SHA-256 and detects tampering", async () => {
@@ -47,7 +53,15 @@ describe("device emulator contracts and safety", () => {
     expect(d.state).toBe("LOCAL_SAFE");
     expect(d.connected).toBe(true);
   });
-  it("resumes a validated event locally after a temporary link reconnect", () => {\n    const d = createDevice("D1", "H1", DEVICE_SEED, 0.99);\n    acceptCommand(d, base(d.id), 0, true);\n    tickDevice(d, 60, { cloudConnected: false });\n    tickDevice(d, 120, { cloudConnected: true });\n    expect(d.state).toBe("BATTERY_SWITCH");\n    expect(d.event?.eventId).toBe("EV-1");\n  });\n  it("rejects an expired command", () => {
+  it("resumes a validated event locally after a temporary link reconnect", () => {
+    const d = createDevice("D1", "H1", DEVICE_SEED, 0.99);
+    acceptCommand(d, base(d.id), 0, true);
+    tickDevice(d, 60, { cloudConnected: false });
+    tickDevice(d, 120, { cloudConnected: true });
+    expect(d.state).toBe("BATTERY_SWITCH");
+    expect(d.event?.eventId).toBe("EV-1");
+  });
+  it("rejects an expired command", () => {
     const d = createDevice("D1", "H1");
     expect(acceptCommand(d, base(d.id), 301, true).reason).toBe("EXPIRED");
   });
@@ -67,7 +81,9 @@ describe("device emulator contracts and safety", () => {
     const d = createDevice("D1", "H1");
     expect(acceptCommand(d, base(d.id), 0, false).reason).toBe("BAD_SIGNATURE");
     expect(acceptCommand(d, base(d.id, { nonce: "N-2" }), 0, true, false).reason).toBe("UNKNOWN_KEY");
-    expect(d.anomalyCount).toBe(2);\n    for (let i = 0; i < 3; i++) acceptCommand(d, base(d.id, { nonce: "RATE-" + i }), 0, false);\n    expect(d.rateLimited).toBe(true);
+    expect(d.anomalyCount).toBe(2);
+    for (let i = 0; i < 3; i++) acceptCommand(d, base(d.id, { nonce: "RATE-" + i }), 0, false);
+    expect(d.rateLimited).toBe(true);
   });
   it("rejects dispatch below reserve without changing the state", () => {
     const d = createDevice("D1", "H1", DEVICE_SEED, 0.7);
@@ -111,7 +127,15 @@ describe("device emulator contracts and safety", () => {
     expect(result?.reason).toBe("RESERVE_REACHED");
     expect(tickDevice(d, 7300, { watchdogStalled: true })?.reason).toBe("WATCHDOG_RESET");
   });
-  it("stagger-schedules fleet kill-switch returns with no more than 20% per tick", () => {\n    const fleet = Array.from({ length: 10 }, (_, i) => createDevice("F-" + i, "H-" + i));\n    scheduleFleetKillSwitch(fleet, 100);\n    const counts = new Map<number, number>();\n    for (const d of fleet) counts.set(d.returnAt!, (counts.get(d.returnAt!) ?? 0) + 1);\n    expect(Math.max(...counts.values())).toBeLessThanOrEqual(2);\n    expect(Math.max(...counts.keys())).toBeLessThanOrEqual(105);\n  });\n  it("uses seeded transport timing and refuses fake hardware", () => {
+  it("stagger-schedules fleet kill-switch returns with no more than 20% per tick", () => {
+    const fleet = Array.from({ length: 10 }, (_, i) => createDevice("F-" + i, "H-" + i));
+    scheduleFleetKillSwitch(fleet, 100);
+    const counts = new Map<number, number>();
+    for (const d of fleet) counts.set(d.returnAt!, (counts.get(d.returnAt!) ?? 0) + 1);
+    expect(Math.max(...counts.values())).toBeLessThanOrEqual(2);
+    expect(Math.max(...counts.keys())).toBeLessThanOrEqual(105);
+  });
+  it("uses seeded transport timing and refuses fake hardware", () => {
     const a = new EmulatedTransport(DEVICE_SEED);
     const b = new EmulatedTransport(DEVICE_SEED);
     expect(a.transmit(4)).toEqual(b.transmit(4));
