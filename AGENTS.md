@@ -42,6 +42,13 @@ A frontend-only prototype for Project Kumbhakarna. It demonstrates:
 - Rounded-xl cards, generous whitespace, AA contrast, visible focus, labeled inputs, chart summaries and Indian number formatting.
 - Charts render only on the client.
 
-## Proof Lab (M2)\n- The /proof route is client-only (ssr:false); WebCrypto runs only in effects or user handlers.\n- Device-emulator output is EMULATED, not hardware validated. Use seeded mulberry32 and simulated-clock seconds; never use real timers in engine code.\n- Device-local Reserve Guard, minimum SOC, opt-out, current/power limits, expiry, anti-replay, watchdog and offline fallback are safety barriers. Remote commands cannot lower household reserve.\n- ECDSA P-256/SHA-256 session keys are ephemeral in memory. Never persist or transmit private keys. HardwareTransport must remain an explicit not-implemented stub.\n- Keep fault-case definitions shared between Vitest and the Proof Lab UI.\n\n## Quality gates
+## Proof Lab (M2)
+- The /proof route is client-only (ssr:false); WebCrypto runs only in effects or user handlers.
+- Device-emulator output is EMULATED, not hardware validated. Use seeded mulberry32 and simulated-clock seconds; never use real timers in engine code.
+- Device-local Reserve Guard, minimum SOC, opt-out, current/power limits, expiry, anti-replay, watchdog and offline fallback are safety barriers. Remote commands cannot lower household reserve.
+- ECDSA P-256/SHA-256 session keys are ephemeral in memory. Never persist or transmit private keys. HardwareTransport must remain an explicit not-implemented stub.
+- Keep fault-case definitions shared between Vitest and the Proof Lab UI.
+
+## Quality gates
 Run `bun install --frozen-lockfile`, `bun run typecheck`, `bun run build`, `bun run lint` and `bun run test`. Smoke-test all nine routes for HTTP 200. Chart review at 360, 768, 1280 and 1440 px is a separate manual gate. Do not commit node_modules, dist, .output, .wrangler, .env files or OS files.
 Every PR must state changes, commands/results, validation deltas, known gaps and a manual QA checklist.
