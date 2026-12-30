@@ -90,7 +90,7 @@ describe("device emulator contracts and safety", () => {
   it("cancels an event and staggers the return", () => {
     const d = createDevice("D1", "H1", DEVICE_SEED, 0.99);
     acceptCommand(d, base(d.id), 0, true);
-    const cancel = base(d.id, { nonce: "N-C", action: "CANCEL" });
+    const cancel = base(d.id, { nonce: "N-C", action: "CANCEL", startAt: 60, issuedAt: 60 });
     expect(acceptCommand(d, cancel, 60, true).status).toBe("ACCEPTED");
     expect(d.state).toBe("RETURNING");
   });
