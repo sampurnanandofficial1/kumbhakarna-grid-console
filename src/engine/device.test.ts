@@ -1,9 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { webcrypto } from "node:crypto";
-import { runDeviceFaultSuite, makeCommand, acceptCommand, tickDevice, createDevice, DEVICE_POLICY_VERSION, DEVICE_SEED } from "./device";
 import {
   acceptCommand, createDevice, makeCommand, tickDevice, localReset, DEVICE_POLICY_VERSION,
-  DEVICE_SEED, DEVICE_TRANSITIONS, MAX_RETURN_SHARE_PER_TICK, RETURN_WINDOW_SECONDS, scheduleFleetKillSwitch,
+  DEVICE_SEED, DEVICE_TRANSITIONS, MAX_RETURN_SHARE_PER_TICK, RETURN_WINDOW_SECONDS, scheduleFleetKillSwitch, runDeviceFaultSuite,
   type DeviceCommand,
 } from "./device";
 import { createSessionKeyPair, signDeviceCommand, verifyDeviceCommand, EmulatedTransport, HardwareTransport } from "./device-crypto";
