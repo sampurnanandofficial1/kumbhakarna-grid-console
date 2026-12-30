@@ -139,3 +139,40 @@ svg text{fill:#5E6B63}
 .prov-measured{background:var(--provenance-measured-bg);color:var(--provenance-measured-fg)}
 .provenance-legend{flex-wrap:wrap;gap:10px}.provenance-legend>span{font-size:11px}
 .positioning-copy{font-size:13px;line-height:1.65}.positioning-copy a{text-decoration:underline;color:var(--brand-deep)}
+
+/* M2 Proof Lab: responsive evidence tables, status cards and emulator controls. */
+.proof-page{display:grid;gap:18px}
+.proof-status-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.proof-status{background:#fff;border:1px solid var(--border);border-radius:13px;padding:14px;min-width:0}
+.proof-status>span,.proof-kpis small{display:block;font-size:10px;color:#5E6B63;margin-bottom:6px}
+.proof-status>b{display:flex;align-items:center;gap:7px;font-size:12px;line-height:1.45}
+.proof-danger{color:#9a332e}
+.proof-step{display:grid;grid-template-columns:48px minmax(0,1fr);gap:14px;align-items:start;padding:8px 0 16px}
+.proof-step> b{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:#eaf6ed;color:#005C30;font-size:18px}
+.proof-step h3{margin:0 0 5px;font-size:16px}.proof-step p{margin:0;color:#52645a;font-size:13px;line-height:1.6}
+.proof-progress{height:6px;background:#e8f0ea;border-radius:99px;overflow:hidden;margin:6px 0 14px}
+.proof-progress span{display:block;height:100%;background:#009E4D;border-radius:99px;transition:width .2s}
+.proof-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.proof-actions .btn{display:inline-flex;align-items:center;gap:6px}
+.proof-two-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+.proof-toggle{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:#365642}
+.proof-toggle span{margin-left:auto;color:#5E6B63;font-size:11px}
+.proof-chart{height:220px;min-width:0;margin:10px 0}
+.proof-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.proof-kpis>div{padding:10px;background:#f5faf6;border-radius:9px;min-width:0}
+.proof-kpis b{display:block;font-size:14px;color:#174b2c;overflow-wrap:anywhere}
+.proof-state-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.proof-state-grid>div{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:6px;align-items:center;padding:9px;background:#f6faf7;border:1px solid #e3ece5;border-radius:8px;font-size:10px}
+.proof-state-grid span{overflow-wrap:anywhere;color:#355c41}.proof-state-grid b{text-align:center;color:#6b7b70;font-size:9px}
+.table-scroll{width:100%;overflow-x:auto}
+.proof-table{width:100%;border-collapse:collapse;min-width:650px;font-size:11px}
+.proof-table th,.proof-table td{padding:9px 10px;border-bottom:1px solid #e7eee9;text-align:left;vertical-align:top}
+.proof-table th{background:#f4f8f5;color:#355642;font-weight:800;white-space:nowrap}
+.proof-table td{color:#46564d;line-height:1.45}.proof-table td small{display:block;margin-top:4px;color:#6b7b70}
+.capability{display:inline-block;padding:3px 7px;border-radius:99px;font-size:9px;font-weight:800;white-space:nowrap}
+.capability.supported{background:#e4f4e8;color:#145c2d}.capability.unsupported{background:#fae9e8;color:#922e2a}.capability.unverified{background:#fff3dc;color:#775315}
+.proof-callout{margin-top:14px;padding:14px;border:1px solid #f0dfbd;border-left:4px solid #E39B1B;border-radius:9px;background:#fff9ed}
+.proof-callout p{margin:6px 0 0;color:#68532e;font-size:12px;line-height:1.55}
+.proof-gaps{margin:0;padding-left:18px;color:#52645a;font-size:12px;line-height:1.8}
+@media(max-width:900px){.proof-status-grid,.proof-two-col{grid-template-columns:1fr 1fr}}
+@media(max-width:620px){.proof-status-grid,.proof-two-col{grid-template-columns:minmax(0,1fr)}.proof-state-grid{grid-template-columns:1fr}.proof-chart{height:190px}.proof-actions .btn{font-size:11px;padding:8px 10px}}
