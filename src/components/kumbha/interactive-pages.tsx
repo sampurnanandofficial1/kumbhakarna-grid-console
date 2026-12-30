@@ -2175,6 +2175,19 @@ function EconomicsPage() {
     { id: "target" as const, label: "Target · 40%", firmKVA: 14.9, fee: 15000, homes: 67 },
     { id: "upside" as const, label: "Upside · 60%", firmKVA: 23.2, fee: 22000, homes: 100 },
   ];
+  const engineCaseEconomics = cases.map((c) => {
+    const firmP90 =
+      evidence.flex.find((row) => row.enrolment === (c.id === "prudent" ? 0.25 : c.id === "upside" ? 0.6 : 0.4))
+        ?.firmP90 ?? 0;
+    const economics = calculateEconomics({
+      ...input,
+      caseId: c.id,
+      firmKVA: firmP90,
+      fee: c.fee,
+      enrolledHomes: c.homes,
+    });
+    return { label: c.label, firmP90, feePerFirmKWyr: economics.feePerFirmKWyr };
+  });
   const choose = (id: string) => {
     const c = cases.find((x) => x.id === id) ?? cases[1]!;
     setInput({ ...input, caseId: c.id, firmKVA: c.firmKVA, fee: c.fee, enrolledHomes: c.homes });
@@ -2373,6 +2386,17 @@ function EconomicsPage() {
               }
             />
           </div>
+          <p className="small-note">
+            SIMULATED engine cross-check at 25% / 40% / 60% enrolment:{" "}
+            {engineCaseEconomics
+              .map(
+                (item) =>
+                  `${item.firmP90.toFixed(2)} kVA / ${item.feePerFirmKWyr === null ? "—" : money(item.feePerFirmKWyr)} per firm kW-year`,
+              )
+              .join(" · ")}.
+            Uses the existing calculateEconomics function and the current editable non-capacity assumptions.
+            TEAM MODEL case inputs above remain unchanged.
+          </p>
           <ChartCard
             height={250}
             title="Per-transformer unit economics"
