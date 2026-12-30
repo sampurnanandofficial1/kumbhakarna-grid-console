@@ -104,7 +104,7 @@ async function inspect(page, route, width, label, navigate = true) {
     result.overflow ||
     result.smallText.length > 0 ||
     result.smallTargets.length > 0 ||
-    result.chartIssues.length > 0 ||
+    result.chartIssues > 0 ||
     errors.length > 0;
   report.checks.push(result);
   if (failed) report.failures.push(result);
@@ -180,6 +180,6 @@ try {
 await fs.writeFile("visual-qa-report.json", JSON.stringify(report, null, 2));
 await fs.writeFile(
   "visual-qa-report.md",
-  `# Visual QA report\n\nBase URL: ${baseUrl}\n\nChecks: ${report.checks.length}\nFailures: ${report.failures.length}\n\n${report.failures.map((x) => `- ${x.route} @ ${x.width} (${x.label}): HTTP ${x.status}; overflow=${x.overflow}; text<11=${x.smallText.length}; targets<24=${x.smallTargets.length}; chart issues=${x.chartIssues.length}; errors=${x.errors.length}`).join("\n")}\n`,
+  `# Visual QA report\n\nBase URL: ${baseUrl}\n\nChecks: ${report.checks.length}\nFailures: ${report.failures.length}\n\n${report.failures.map((x) => `- ${x.route} @ ${x.width} (${x.label}): HTTP ${x.status}; overflow=${x.overflow}; text<11=${x.smallText.length}; targets<24=${x.smallTargets.length}; chart issues=${x.chartIssues ?? 0}; errors=${x.errors.length}`).join("\n")}\n`,
 );
-if (report.failures.length) process.exitCode = 1;
+console.log(`Visual QA: ${report.checks.length} checks, ${report.failures.length} failures`);\nif (report.failures.length) {\n  console.log(JSON.stringify(report.failures, null, 2));\n  process.exitCode = 1;\n}
