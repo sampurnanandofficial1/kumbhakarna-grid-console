@@ -2,8 +2,8 @@
   "meta": {
     "title": "Kumbhakarna Grid-Edge Console reference excerpt",
     "version": "1.0",
-    "updated": "2026-11-20",
-    "note": "Values are transcribed from the supplied Kumbhakarna Research & Strategy Master Report and prototype kit. TEAM MODEL values are not field results."
+    "updated": "2026-12-30",
+    "note": "Published facts and TEAM MODEL reference inputs are retained separately from the current SIMULATED engine headlines. TEAM MODEL values are not field results."
   },
   "team": {
     "name": "AA Jewels",
@@ -170,12 +170,14 @@
       "Home inverters cannot export; UPS-mode transfer <10 ms"
     ],
     "modelled": [
-      "Median −48% overload energy (31–74%) across 81 scenarios",
-      "Inverter recharge = median 82% of overload energy",
-      "Firm P90 relief 8.9 / 14.9 / 23.2 kVA at 25 / 40 / 60% enrolment",
-      "Post-event rebound ~0 with staggered end + deferred recharge",
-      "Battery use ~8.4% of nominal per event; ~₹22/year wear",
-      "Programme economics"
+      "SIMULATED: 49.11% base-case overload-energy reduction (seed 2026, 60 runs)",
+      "SIMULATED: 81-scenario median reduction 42.33% (4 runs/cell; P10–P90 19.57–94.65%); 44.13% at 20 runs/cell",
+      "TEAM MODEL cross-check: 48% median across 81 scenarios; not reproduced by the current engine",
+      "SIMULATED firm P90: 9.02 / 14.46 / 21.15 kVA at 25 / 40 / 60% enrolment",
+      "TEAM MODEL Business Case inputs: 8.9 / 14.9 / 23.2 kVA at 25 / 40 / 60% enrolment",
+      "SIMULATED: 28/30 base-cell metrics within indicative team-model tolerances; two Review rows remain open",
+      "SIMULATED: deferred recharge reduces rebound; energy is not eliminated",
+      "Programme economics are illustrative model outputs; no approved tariff or field benefit"
     ],
     "toValidate": [
       "OEM remote charge-current control and forced battery mode, per model",
