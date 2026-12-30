@@ -46,7 +46,11 @@ These are engine outputs, not field measurements. The base-cell comparison has t
 - Reserve Guard uses projected post-event SOC ≥ household reserve; event energy is not double-counted.
 - Deferral value is a one-time timing benefit, not a recurring annual saving. BESS benchmarks represent different services and are not directly interchangeable.
 
-## Proof Lab (M2)\n\nThe **Proof Lab** is a deterministic, software-only device emulator. It demonstrates ephemeral ECDSA P-256 signed commands, a device-local Reserve Guard, seeded transport timing, restoration charging and 15 shared fault-injection cases. Its Gate 0 decision is **NOT PASSED** because no OEM inverter model, firmware access or hardware-in-the-loop setup is confirmed. Emulator results are EMULATED, not hardware validated. No real inverter, OEM cloud or DISCOM connection is present.\n\n## Team AA Jewels
+## Proof Lab (M2)
+
+The **Proof Lab** is a deterministic, software-only device emulator. It demonstrates ephemeral ECDSA P-256 signed commands, a device-local Reserve Guard, seeded transport timing, restoration charging and 15 shared fault-injection cases. Its Gate 0 decision is **NOT PASSED** because no OEM inverter model, firmware access or hardware-in-the-loop setup is confirmed. Emulator results are EMULATED, not hardware validated. No real inverter, OEM cloud or DISCOM connection is present.
+
+## Team AA Jewels
 
 - Sampurn Anand
 - Mayank Kumar
