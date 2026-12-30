@@ -23,7 +23,7 @@ import {
   EmulatedDeviceKeyring,
   EmulatedTransport,
 } from "../../engine/device-crypto";
-import { GATE0_MODEL, GATE0_MODELS, GATE0_OUTREACH_STAGES, GATE0_ROWS } from "../../data/gate0";
+import { GATE0_MODEL, GATE0_MODELS, GATE0_ROWS, GATE0_CRITICAL_ROW_MAP } from "../../data/gate0";
 import { benchResults } from "../../data/bench-results";
 import { gate0Decision } from "../../engine/gate0";
 import { sourceById } from "../../data/sources";
@@ -114,7 +114,7 @@ export function ProofLab() {
     [exceptions, setExceptions] = useState("No injected exceptions in latest run");
   const faults = useMemo(() => runDeviceFaultSuite(), []);
   const gateStatus = gate0Decision(GATE0_MODELS, benchResults);
-  const [outreach, setOutreach] = useState<Record<string, { stage: string; date: string; note: string }>>(() => Object.fromEntries(GATE0_MODELS.map((m) => [m.id, { stage: "Not contacted", date: "", note: "" }])));
+
   const dt = useMemo(() => buildDemoFeeder(DEVICE_SEED).find((x) => x.id === "DT-0412")!, []);
   const baseline = useMemo(() => initialDevice(), []);
   const projected = reserveGuard(
@@ -436,47 +436,28 @@ export function ProofLab() {
         title="Gate 0 capability matrix"
         subtitle="Emulator capability is not OEM confirmation; no model is confirmed."
       >
-        <div className="table-scroll">
-          <table className="proof-table">
-            <thead>
-              <tr>
-                <th>Capability</th>
-                <th>This emulator</th>
-                <th>{GATE0_MODEL}</th>
-              </tr>
-            </thead>
+        <div className="table-scroll gate0-matrix-scroll">
+          <table className="proof-table gate0-matrix">
+            <thead><tr><th>Capability</th><th>This emulator</th>{GATE0_MODELS.map((model) => <th key={model.id}>{model.name}</th>)}</tr></thead>
             <tbody>
-              {GATE0_ROWS.map((r) => (
-                <tr key={r[0]}>
-                  <td>{r[0]}</td>
-                  <td>
-                    <span className={"capability " + r[1].toLowerCase()}>{r[1]}</span>
-                  </td>
-                  <td>
-                    <span className={"capability " + r[2].toLowerCase()}>{r[2]}</span>
-                  </td>
+              {GATE0_ROWS.map((row) => (
+                <tr key={row.id}>
+                  <td>{row.capability}{row.critical && <small className="critical-row">CRITICAL · used by Gate 0 decision</small>}</td>
+                  <td><span className={"capability " + row.emulator.toLowerCase()}>{row.emulator}</span></td>
+                  {GATE0_MODELS.map((model) => <td key={model.id}><span className="capability unverified">UNVERIFIED</span>{model.evidence.filter((e) => e.sourceId && ((row.id === "charge-current-limit" && /Zelio|Smart Pro|Li-Smart/i.test(e.quote)) || (row.id === "forced-battery-mode" && /Zelio|Smart Pro|Li-Smart/i.test(e.quote)))).map((e) => <small key={e.sourceId}>PUBLISHED footnote: {e.quote}</small>)}</td>)}
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
         <div className="gate0-candidates">
-          <h4>Candidate models · all UNVERIFIED</h4>
+          <h4>Critical decision mapping</h4>
+          <ul className="proof-gaps">{GATE0_CRITICAL_ROW_MAP.map(([id, label]) => <li key={id}><b>{id}</b> → {label}</li>)}</ul>
+          <h4>OEM outreach tracker · team-maintained in GitHub</h4>
           <div className="table-scroll">
             <table className="proof-table gate0-model-table">
-              <thead><tr><th>Candidate</th><th>Team rationale / unknowns</th><th>OEM outreach stage</th><th>Date</th><th>Team note</th></tr></thead>
-              <tbody>
-                {GATE0_MODELS.map((model) => {
-                  const current = outreach[model.id] ?? { stage: "Not contacted", date: "", note: "" };
-                  return <tr key={model.id}>
-                    <td><b>{model.name}</b><small><span className="capability unverified">UNVERIFIED</span></small></td>
-                    <td>{model.rationale}<small>To confirm: {model.unknowns.join("; ")}</small></td>
-                    <td><select aria-label={model.name + " outreach stage"} value={current.stage} onChange={(e) => setOutreach((v) => ({ ...v, [model.id]: { ...current, stage: e.target.value } }))}>{GATE0_OUTREACH_STAGES.map((stage) => <option key={stage}>{stage}</option>)}</select></td>
-                    <td><input aria-label={model.name + " outreach date"} type="date" value={current.date} onChange={(e) => setOutreach((v) => ({ ...v, [model.id]: { ...current, date: e.target.value } }))} /></td>
-                    <td><input aria-label={model.name + " outreach note"} value={current.note} onChange={(e) => setOutreach((v) => ({ ...v, [model.id]: { ...current, note: e.target.value } }))} placeholder="Team-owned note" /></td>
-                  </tr>;
-                })}
-              </tbody>
+              <thead><tr><th>Candidate</th><th>Stage</th><th>Date</th><th>Team note</th><th>Open unknowns</th></tr></thead>
+              <tbody>{GATE0_MODELS.map((model) => <tr key={model.id}><td><b>{model.name}</b></td><td>{model.outreach.stage}</td><td>{model.outreach.date || "—"}</td><td>{model.outreach.note || "—"}</td><td>{model.unknowns.join("; ")}</td></tr>)}</tbody>
             </table>
           </div>
           <h4>Published public evidence · does not change UNVERIFIED status</h4>
@@ -496,7 +477,7 @@ export function ProofLab() {
             per home, Battery-Switch only) or a restoration-only service.
           </p>
           <p>
-            Gate 0: <b>{GATE0_STATUS}</b>. No OEM model, warranty or firmware access has been
+            Gate 0: <b>{gateStatus}</b>. No OEM model, warranty or firmware access has been
             confirmed.
           </p>
         </div>
