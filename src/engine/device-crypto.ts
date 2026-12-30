@@ -75,3 +75,18 @@ export class HardwareTransport implements DeviceTransport {
     throw new Error("not implemented: no hardware connected");
   }
 }
+
+export class EmulatedDeviceKeyring {
+  private readonly entries = new Map<string, { keyId: string; publicKey: CryptoKey }>();
+  register(deviceId: string, keyId: string, publicKey: CryptoKey): void {
+    this.entries.set(deviceId, { keyId, publicKey });
+  }
+  has(deviceId: string, keyId: string): boolean {
+    return this.entries.get(deviceId)?.keyId === keyId;
+  }
+  async verify(command: DeviceCommand, subtle: SubtleCrypto = globalThis.crypto.subtle): Promise<boolean> {
+    const entry = this.entries.get(command.deviceId);
+    if (!entry || entry.keyId !== command.keyId) return false;
+    return verifyDeviceCommand(command, entry.publicKey, subtle);
+  }
+}
