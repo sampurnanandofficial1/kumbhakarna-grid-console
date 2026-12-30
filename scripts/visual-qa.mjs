@@ -14,11 +14,11 @@ const states = [
 ];
 const browser = await chromium.launch({headless:true});
 const report={baseUrl,createdAt:new Date().toISOString(),checks:[],failures:[]};
-async function inspect(page,route,width,label){
+async function inspect(page,route,width,label,navigate=true){
  const errors=[];page.on("pageerror",e=>errors.push(e.message));page.on("console",m=>{if(m.type()==="error"&&!/open-meteo/i.test(m.text()))errors.push(m.text())});
  await page.setViewportSize({width,height:900});
  await page.route(/api\.open-meteo\.com/,r=>r.abort());
- const response=await page.goto(baseUrl+route,{waitUntil:"networkidle"});
+ const response=navigate?await page.goto(baseUrl+route,{waitUntil:"networkidle"}):null;
  const result={route,width,label,status:response?.status()??0,overflow:false,smallText:[],smallTargets:[],chartIssues:[],overlaps:[],errors};
  await page.waitForTimeout(250);
  result.overflow=await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth+1);
@@ -36,7 +36,7 @@ try{
   const page=await browser.newPage();await page.setViewportSize({width,height:900});await page.route(/api\.open-meteo\.com/,r=>r.abort());await page.goto(baseUrl+state.route,{waitUntil:"networkidle"});
   const button=page.getByRole("button",{name:state.button}).first();if(await button.count())await button.click({timeout:3000}).catch(()=>{});
   if(state.label==="Run proof"){for(let i=0;i<8;i++){const next=page.getByRole("button",{name:/next/i}).first();if(await next.count())await next.click().catch(()=>{});}}
-  await inspect(page,state.route,width,state.label);await page.close();
+  await inspect(page,state.route,width,state.label,false);await page.close();
  }
 }finally{await browser.close();}
 await fs.writeFile("visual-qa-report.json",JSON.stringify(report,null,2));
