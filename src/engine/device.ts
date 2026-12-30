@@ -721,33 +721,19 @@ export function runDeviceFaultCase(
       break;
     }
     case "F11": {
-      const x = acceptCommand(
-        d,
-        cmd({ eventId: "EV-KILL", nonce: "N-KILL", action: "KILL_SWITCH" }),
-        0,
-        true,
-      );
-      const scheduled = d.returnAt ?? 999999;
-      tickDevice(d, scheduled);
-      const blocked = acceptCommand(
-        d,
-        cmd({
-          eventId: "EV-BLOCK",
-          nonce: "N-BLOCK",
-          startAt: scheduled + 1,
-          issuedAt: scheduled + 1,
-        }),
-        scheduled + 1,
-        true,
-      );
-      observed = x.status + "; next " + blocked.reason + "; local reset required";
-      passed =
-        d.state === "LOCKED_OUT" &&
-        blocked.reason === "LOCKED_OUT" &&
-        scheduled <= RETURN_WINDOW_SECONDS;
+      const fleet = [d, ...Array.from({ length: 9 }, (_, i) => createDevice("D-FLEET-" + i, "H-FLEET-" + i, DEVICE_SEED, 0.99))];
+      scheduleFleetKillSwitch(fleet, 0);
+      const returns = new Map<number, number>();
+      for (const item of fleet) returns.set(item.returnAt!, (returns.get(item.returnAt!) ?? 0) + 1);
+      const maxPerTick = Math.max(...returns.values());
+      const lastReturn = Math.max(...returns.keys());
+      for (const item of fleet) tickDevice(item, item.returnAt!);
+      const blocked = acceptCommand(d, cmd({ eventId: "EV-BLOCK", nonce: "N-BLOCK", startAt: lastReturn + 1, issuedAt: lastReturn + 1 }), lastReturn + 1, true);
+      const allLocked = fleet.every((item) => item.state === "LOCKED_OUT");
       localReset(d);
-      passed = passed && d.state === "GRID_NORMAL";
-      log = "remote reset unavailable";
+      observed = maxPerTick + "/10 devices per return tick; all returned by " + lastReturn + "s; remote command " + blocked.reason;
+      passed = maxPerTick <= Math.ceil(fleet.length * MAX_RETURN_SHARE_PER_TICK) && lastReturn <= RETURN_WINDOW_SECONDS && allLocked && d.state === "GRID_NORMAL";
+      log = "fleet return jitter is seeded; only local reset clears lockout";
       break;
     }
     case "F12": {
