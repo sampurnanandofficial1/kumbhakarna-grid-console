@@ -11,6 +11,7 @@ import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { Activity, Bolt, ChevronRight, Menu, RotateCcw, Sparkles, X } from "lucide-react";
 import { hydrateDemoStore, resetDemoStore, setDemoState, useDemoStore } from "../../lib/demo-store";
 import type { Provenance } from "../../data/reference";
+import { RELEASE } from "../../data/release";
 
 type PageSlug =
   "restoration" | "scenarios" | "flex" | "household" | "console" | "economics" | "method" | "proof";
@@ -446,6 +447,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             label="Method & Evidence"
             active={location.pathname === "/method"}
           />
+          <span className="release-marker">Release v{RELEASE.version} · {RELEASE.date}</span>
         </footer>
         {tour && (
           <div
