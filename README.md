@@ -35,7 +35,7 @@ These are engine outputs, not field measurements. The base-cell comparison has t
 - **ILLUSTRATIVE** — synthetic household, feeder or scenario used to demonstrate the interface.
 - **LIVE** — live data from the explicitly identified source (currently the Open-Meteo forecast only).
 - **EMULATED** — software device-emulator output; no hardware is connected or validated.
-- **MEASURED** — reserved for independently verified hardware or field evidence; not used in this prototype.
+- **verified hardware/field provenance** — reserved for independently verified hardware or field evidence; not used in this prototype.
 
 ## About this prototype
 
