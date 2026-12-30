@@ -20,13 +20,13 @@ async function inspect(page,route,width,label,navigate=true){
  await page.route(/api\.open-meteo\.com/,r=>r.abort());
  const response=navigate?await page.goto(baseUrl+route,{waitUntil:"networkidle"}):null;
  const result={route,width,label,status:response?.status()??0,overflow:false,smallText:[],smallTargets:[],chartIssues:[],overlaps:[],errors};
- await page.waitForTimeout(250);
+ await page.waitForTimeout(350);
  result.overflow=await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth+1);
  result.smallText=await page.evaluate(()=>[...document.querySelectorAll("body *")].filter(e=>{const s=getComputedStyle(e);const r=e.getBoundingClientRect();return r.width&&r.height&&s.visibility!=="hidden"&&s.display!=="none"&&parseFloat(s.fontSize)<11&&e.children.length===0&&e.textContent.trim()}).slice(0,80).map(e=>({text:e.textContent.trim().slice(0,80),font:getComputedStyle(e).fontSize})));
  result.smallTargets=await page.evaluate(()=>[...document.querySelectorAll("button,a,input,select,textarea,[role=button]")].filter(e=>{const r=e.getBoundingClientRect();return r.width&&r.height&&!(e.tagName==="A"&&e.closest("p"))&&(r.width<24||r.height<24)}).map(e=>({tag:e.tagName,text:e.textContent.trim().slice(0,50),width:e.getBoundingClientRect().width,height:e.getBoundingClientRect().height})));
  result.chartIssues=await page.evaluate(()=>[...document.querySelectorAll(".chart-wrap,.proof-chart")].filter(w=>{const c=w.getBoundingClientRect();return [...w.querySelectorAll("svg,canvas")].some(x=>{const r=x.getBoundingClientRect();return r.left<c.left-1||r.right>c.right+1||r.bottom>c.bottom+1})}).length);
  result.errors=errors;
- const failed=result.status!==200||result.overflow||result.smallText.length||result.smallTargets.length||result.chartIssues||errors.length;
+ const failed=result.status!==200||result.overflow||result.smallText.length>0||result.smallTargets.length>0||result.chartIssues.length>0||result.overlaps.length>0||errors.length>0;
  report.checks.push(result);if(failed)report.failures.push(result);
  await page.screenshot({path:`visual-qa-${route.replaceAll("/","_")||"home"}-${width}.jpg`,type:"jpeg",quality:75,fullPage:true});
 }
@@ -35,8 +35,8 @@ try{
  for(const state of states)for(const width of [360,1280]){
   const page=await browser.newPage();await page.setViewportSize({width,height:900});await page.route(/api\.open-meteo\.com/,r=>r.abort());await page.goto(baseUrl+state.route,{waitUntil:"networkidle"});
   const button=page.getByRole("button",{name:state.button}).first();if(await button.count())await button.click({timeout:3000}).catch(()=>{});
-  if(state.label==="Run proof"){for(let i=0;i<8;i++){const next=page.getByRole("button",{name:/next/i}).first();if(await next.count())await next.click().catch(()=>{});}}
-  await inspect(page,state.route,width,state.label,false);await page.close();
+  if(state.label==="Run proof"){for(let i=0;i<7;i++){const counter=page.locator("text=/step \\d+\\/8/i").first();const before=await counter.textContent().catch(()=>"");const next=page.getByRole("button",{name:/next/i}).first();if(await next.count())await next.click().catch(()=>{});await page.waitForFunction((prev)=>{const e=[...document.querySelectorAll("body *")].find(x=>x.children.length===0&&/step \\d+\\/8/i.test(x.textContent||""));return !!e&&e.textContent!==prev;},before,{timeout:5000}).catch(()=>{});}}
+  const ready=state.label==="Run proof"?page.locator(".proof-step h3"):page.locator(".chart-wrap, .proof-chart, .result-panel, [data-testid*=result]").first();\n  await ready.waitFor({state:"visible",timeout:state.route==="/scenarios"?30000:10000}).catch(()=>{});\n  await inspect(page,state.route,width,state.label,false);await page.close();
  }
 }finally{await browser.close();}
 await fs.writeFile("visual-qa-report.json",JSON.stringify(report,null,2));
