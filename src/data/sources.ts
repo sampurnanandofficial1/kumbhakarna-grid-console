@@ -98,12 +98,40 @@ export const sources = [
     url: null,
   },
 
-  { id: "luminousParentPvMagazine", label: "pv magazine India: Luminous parent-company relationship", url: "https://www.pv-magazine-india.com/?p=13782" },
-  { id: "luminousParentBatteriesInternational", label: "Batteries International: Luminous group history", url: "https://www.batteriesinternational.com/?p=21842" },
-  { id: "luminousZelioRetail", label: "Flipkart retail listing: Luminous Zelio WiFi 1100", url: "https://www.flipkart.com/luminous-zelio-wifi-1100-pure-sine-wave-inverter/p/itm755e93724f0af" },
-  { id: "luminousZelioApp", label: "Apple App Store listing: Zelio Wi-Fi", url: "https://apps.apple.com/pl/app/zelio-wi-fi/id1397281286" },
-  { id: "vguardSmartProRetail", label: "Flipkart retail listing: V-Guard Smart Pro 1200", url: "https://www.flipkart.com/v-guard-smart-pro-1200-bluetooth-connectivity-free-installation-pure-sine-wave-inverter/p/itmfe5a7fzcgggj3" },
-  { id: "vguardSmartProSolarRetail", label: "Flipkart retail listing: V-Guard Smart Pro 1200 S Solar", url: "https://flipkart.com/v-guard-smart-pro-1200-s-solar-inverter-wi-fi-bluetooth-connectivity-free-installation-digital-pure-sine-wave/p/itmfe7gfhvd4uyz3" },
-  { id: "vguardLiSmartProduct", label: "V-Guard product page: Li-Smart 1300", url: "https://www.vguard.in/product-details/li-smart-1300-inverter" },
+  {
+    id: "luminousParentPvMagazine",
+    label: "pv magazine India: Luminous parent-company relationship",
+    url: "https://www.pv-magazine-india.com/?p=13782",
+  },
+  {
+    id: "luminousParentBatteriesInternational",
+    label: "Batteries International: Luminous group history",
+    url: "https://www.batteriesinternational.com/?p=21842",
+  },
+  {
+    id: "luminousZelioRetail",
+    label: "Flipkart retail listing: Luminous Zelio WiFi 1100",
+    url: "https://www.flipkart.com/luminous-zelio-wifi-1100-pure-sine-wave-inverter/p/itm755e93724f0af",
+  },
+  {
+    id: "luminousZelioApp",
+    label: "Apple App Store listing: Zelio Wi-Fi",
+    url: "https://apps.apple.com/pl/app/zelio-wi-fi/id1397281286",
+  },
+  {
+    id: "vguardSmartProRetail",
+    label: "Flipkart retail listing: V-Guard Smart Pro 1200",
+    url: "https://www.flipkart.com/v-guard-smart-pro-1200-bluetooth-connectivity-free-installation-pure-sine-wave-inverter/p/itmfe5a7fzcgggj3",
+  },
+  {
+    id: "vguardSmartProSolarRetail",
+    label: "Flipkart retail listing: V-Guard Smart Pro 1200 S Solar",
+    url: "https://flipkart.com/v-guard-smart-pro-1200-s-solar-inverter-wi-fi-bluetooth-connectivity-free-installation-digital-pure-sine-wave/p/itmfe7gfhvd4uyz3",
+  },
+  {
+    id: "vguardLiSmartProduct",
+    label: "V-Guard product page: Li-Smart 1300",
+    url: "https://www.vguard.in/product-details/li-smart-1300-inverter",
+  },
 ] as const;
 export const sourceById = Object.fromEntries(sources.map((s) => [s.id, s]));

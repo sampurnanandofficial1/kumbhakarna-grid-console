@@ -447,7 +447,9 @@ export function AppShell({ children }: { children: ReactNode }) {
             label="Method & Evidence"
             active={location.pathname === "/method"}
           />
-          <span className="release-marker">Release v{RELEASE.version} · {RELEASE.date}</span>
+          <span className="release-marker">
+            Release v{RELEASE.version} · {RELEASE.date}
+          </span>
         </footer>
         {tour && (
           <div
