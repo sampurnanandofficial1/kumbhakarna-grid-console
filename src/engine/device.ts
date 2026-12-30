@@ -1,5 +1,6 @@
 import { createFlexPopulation, DEFAULT_FLEX, reserveGuard } from "./flex";
 import { hashSeed, mulberry32, uniform } from "./rng";
+import { chargerFraction, type Home } from "./restoration";
 import type { DT } from "./feeder";
 
 export const DEVICE_COMMAND_SCHEMA = "kumbhakarna.device-command/1.0" as const;
@@ -180,7 +181,7 @@ export function tickDevice(device: DeviceRuntime, now: number, options: { cloudC
   }
   if (options.cloudConnected === false) device.connected = false;
   if (options.cloudConnected === true && !device.connected) {
-    device.connected = true; device.state = "LOCAL_SAFE";
+    device.connected = true; device.state = device.lockedOut ? "LOCKED_OUT" : "GRID_NORMAL";
     device.bufferedTelemetry.length = 0;
   }
   if (device.event && device.state === "EVENT_ARMED" && now >= device.event.startAt) device.state = "BATTERY_SWITCH";
@@ -231,8 +232,7 @@ export function applyRestoration(device: DeviceRuntime): void { if (device.state
 export function advanceRestoration(device: DeviceRuntime, minute: number, previousTransformerLoadPct: number, advisory?: TransformerAdvisory, now = minute * 60): { chargeCurrentA: number; gridImportW: number; capApplied: boolean } {
   const fresh = advisory !== undefined && now - advisory.observedAt <= TRANSFORMER_CAP_MAX_AGE_MIN * 60;
   const cap = fresh ? advisory.capW : device.maxPowerW;
-  const h = { id: 0, inv: true, basic: 0.2, misc: 0.1, cooler: false, coolerWired: false, coolerStart: 0, fridge: false, fridgeRecovery: 0, ac: 0, acStart: 0, acFull: 0, pump: false, pumpStart: 0, pumpDuration: 0, backedKW: 0.3, preSOC: device.soc, amps: device.maxCurrentA, randomDelay: 0, jitter: hashSeed(device.id) % 10 };
-  const { chargerFraction } = requireRestorationLogic;
+  const h: Home = { id: 0, inv: true, basic: 0.2, misc: 0.1, cooler: false, coolerWired: false, coolerStart: 0, fridge: false, fridgeRecovery: 0, ac: 0, acStart: 0, acFull: 0, pump: false, pumpStart: 0, pumpDuration: 0, backedKW: 0.3, preSOC: device.soc, amps: device.maxCurrentA, randomDelay: 0, jitter: hashSeed(device.id) % 10 };
   const fraction = chargerFraction(h, minute, device.soc, "SMART_DT_AWARE", previousTransformerLoadPct);
   const chargeCurrentA = Math.min(device.maxCurrentA, device.maxCurrentA * fraction, (cap / 230));
   device.soc = Math.min(0.995, device.soc + (chargeCurrentA * 230 * 0.88 / 1000) / 60 / 1.8);
