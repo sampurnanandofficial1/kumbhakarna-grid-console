@@ -5,7 +5,7 @@ import { KpiCard, Panel, ProvenanceBadge } from "./ui";
 const number = (value: number) => value.toFixed(2);
 export function EngineHeadlines() {
   const firm = evidence.flex.find((row) => row.enrolment === 0.4);
-  const scenario = evidence.scenarios.find((row) => row.runs === 20);
+  const scenario = evidence.scenarios.find((row) => row.runs === 4);
   return (
     <section className="section-block">
       <h2>Engine evidence · not field performance</h2>
@@ -16,13 +16,13 @@ export function EngineHeadlines() {
       <div className="kpi-grid">
         <KpiCard
           label="Base-case overload-energy reduction"
-          value={Math.round(evidence.baseReduction) + "%"}
+          value={evidence.baseReduction.toFixed(2) + "%"}
           provenance="SIMULATED"
           detail="No control → transformer-aware Smart Recharge"
         />
         <KpiCard
           label="Firm P90 at 40% enrolment"
-          value={firm?.firmP90.toFixed(1) ?? "—"}
+          value={firm?.firmP90.toFixed(2) ?? "—"}
           unit="kVA"
           provenance="SIMULATED"
           detail="Behind-the-meter flexible demand (no export)"
@@ -41,7 +41,7 @@ export function EngineHeadlines() {
           label="81-scenario median overload-energy reduction"
           value={scenario?.median.toFixed(2) + "%"}
           provenance="SIMULATED"
-          detail="20 runs/cell; default runner at 4 runs/cell gives 42.33%"
+          detail="4 runs/cell · P10–P90 19.57–94.65%; 20-run sensitivity median 44.13%"
         />
       </div>
     </section>
