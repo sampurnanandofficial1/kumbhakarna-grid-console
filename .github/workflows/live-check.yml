@@ -1,0 +1,54 @@
+name: Live deployment check
+on:
+  workflow_dispatch:
+    inputs:
+      run_visual_qa:
+        description: Also run visual QA against the live site
+        required: false
+        default: false
+        type: boolean
+  schedule:
+    - cron: "17 3 * * *"
+permissions:
+  contents: read
+jobs:
+  live-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compare live release marker
+        env:
+          BASE_URL: https://kumbhakarna-grid-console.lovable.app
+        run: |
+          curl -fsS "$BASE_URL/release.json" -o /tmp/live-release.json
+          node -e 'const fs=require("fs");const a=JSON.parse(fs.readFileSync("public/release.json"));const b=JSON.parse(fs.readFileSync("/tmp/live-release.json"));if(JSON.stringify(a)!==JSON.stringify(b)){console.error("Live site is behind main: expected "+a.version+", found "+b.version);process.exit(1)}console.log("Live release matches "+a.version)'
+      - name: Check all nine routes
+        env:
+          BASE_URL: https://kumbhakarna-grid-console.lovable.app
+        run: |
+          for route in / /restoration /scenarios /flex /household /console /economics /method /proof; do
+            code=$(curl -sS -o /dev/null -w '%{http_code}' "$BASE_URL$route")
+            echo "$route -> $code"
+            test "$code" = "200"
+          done
+      - uses: oven-sh/setup-bun@v2
+        if: ${{ inputs.run_visual_qa }}
+        with:
+          bun-version: latest
+      - name: Install Playwright for optional live visual QA
+        if: ${{ inputs.run_visual_qa }}
+        run: npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
+      - name: Run optional live visual QA
+        if: ${{ inputs.run_visual_qa }}
+        env:
+          BASE_URL: https://kumbhakarna-grid-console.lovable.app
+        run: node scripts/visual-qa.mjs
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() && inputs.run_visual_qa }}
+        with:
+          name: live-visual-qa
+          path: |
+            visual-qa-*.jpg
+            visual-qa-report.json
+            visual-qa-report.md
+          if-no-files-found: warn
