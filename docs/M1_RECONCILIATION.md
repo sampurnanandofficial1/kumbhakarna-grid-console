@@ -73,4 +73,4 @@ The Business Case retains its TEAM MODEL case inputs of 8.9 / 14.9 / 23.2 kVA. T
 1. Original team-model scenario notebook, per-cell inputs, seeds, run counts and aggregation code to resolve 42%/44.13% versus 48%.
 2. Original team-model per-run traces and exact definitions for Smart local minutes above 120% and counterfactual overload energy.
 3. OEM model-by-model evidence for forced battery mode on healthy mains, current limiting, telemetry, firmware access, warranty and fallback.
-4. Hardware-in-the-loop and utility/DISCOM pilot data before any MEASURED classification or field-performance claim.
+4. Hardware-in-the-loop and utility/DISCOM pilot data before any verified hardware/field provenance classification or field-performance claim.
