@@ -20,7 +20,7 @@ import { reserveGuard } from "../../engine/flex";
 import {
   createSessionKeyPair,
   signDeviceCommand,
-  verifyDeviceCommand,
+  EmulatedDeviceKeyring,
   EmulatedTransport,
 } from "../../engine/device-crypto";
 import { GATE0_MODEL, GATE0_ROWS, GATE0_STATUS } from "../../data/gate0";
@@ -99,6 +99,7 @@ function initialDevice() {
   );
 }
 export function ProofLab() {
+  const keyringRef = useRef<EmulatedDeviceKeyring | null>(null);
   const [step, setStep] = useState(0),
     [device, setDevice] = useState(initialDevice),
     [pair, setPair] = useState<CryptoKeyPair | null>(null),
@@ -166,13 +167,17 @@ export function ProofLab() {
     void createSessionKeyPair()
       .then((k) => {
         if (live) {
+          const keyring = new EmulatedDeviceKeyring();
+          keyring.register(initialDevice().id, "ephemeral", k.publicKey);
+          keyringRef.current = keyring;
           setPair(k);
-          setSignature("Ephemeral key ready · memory only");
+          setSignature("Ephemeral keypair ready · device public key held in memory only");
         }
       })
       .catch(() => setSignature("WebCrypto unavailable"));
     return () => {
       live = false;
+      keyringRef.current = null;
     };
   }, []);
   const run = async () => {
@@ -190,14 +195,16 @@ export function ProofLab() {
       policyVersion: DEVICE_POLICY_VERSION,
       keyId: "ephemeral",
     });
+    keyringRef.current?.register(d.id, "ephemeral", pair.publicKey);
     const signed = await signDeviceCommand(c, pair.privateKey);
-    const verified = await verifyDeviceCommand(signed, pair.publicKey);
+    const verified = await (keyringRef.current?.verify(signed) ?? Promise.resolve(false));
     const ack = acceptCommand(d, signed, 0, verified);
     setSignature(verified ? "ECDSA P-256 / SHA-256 verified" : "Signature invalid");
     let last = ack;
     for (let t = 60; t <= 1260; t += 60) last = tickDevice(d, t) ?? last;
     const fleet = buildEmulatedFleet(dt, DEVICE_SEED);
     if (fleet[0]) {
+      keyringRef.current?.register(fleet[0].id, "ephemeral", pair.publicKey);
       const c = makeCommand({
         deviceId: fleet[0].id,
         eventId: "EXCEPTION-OPTOUT",
@@ -208,12 +215,15 @@ export function ProofLab() {
         expiresAt: 300,
         issuedAt: 0,
         policyVersion: DEVICE_POLICY_VERSION,
-        keyId: "demo",
+        keyId: "ephemeral",
       });
-      acceptCommand(fleet[0], c, 0, true);
+      const signedC = await signDeviceCommand(c, pair.privateKey);
+      const validC = await (keyringRef.current?.verify(signedC) ?? Promise.resolve(false));
+      acceptCommand(fleet[0], signedC, 0, validC);
       tickDevice(fleet[0], 60, { optedOut: true });
     }
     if (fleet[1]) {
+      keyringRef.current?.register(fleet[1].id, "ephemeral", pair.publicKey);
       const c = makeCommand({
         deviceId: fleet[1].id,
         eventId: "EXCEPTION-OFFLINE",
@@ -224,9 +234,11 @@ export function ProofLab() {
         expiresAt: 300,
         issuedAt: 0,
         policyVersion: DEVICE_POLICY_VERSION,
-        keyId: "demo",
+        keyId: "ephemeral",
       });
-      acceptCommand(fleet[1], c, 0, true);
+      const signedC = await signDeviceCommand(c, pair.privateKey);
+      const validC = await (keyringRef.current?.verify(signedC) ?? Promise.resolve(false));
+      acceptCommand(fleet[1], signedC, 0, validC);
       for (let t = 60; t <= 960; t += 60) tickDevice(fleet[1], t, { cloudConnected: false });
     }
     setExceptions(
@@ -260,8 +272,9 @@ export function ProofLab() {
       policyVersion: DEVICE_POLICY_VERSION,
       keyId: "ephemeral",
     });
+    keyringRef.current?.register(d.id, "ephemeral", pair.publicKey);
     const signed = await signDeviceCommand(c, pair.privateKey);
-    const valid = await verifyDeviceCommand(signed, pair.publicKey);
+    const valid = await (keyringRef.current?.verify(signed) ?? Promise.resolve(false));
     const ack = acceptCommand(d, signed, 0, valid);
     const returned = d.returnAt ?? 60;
     tickDevice(d, returned);
