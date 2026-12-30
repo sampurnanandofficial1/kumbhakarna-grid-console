@@ -228,14 +228,34 @@ small:not(.prov),.small-note,.source-note{font-size:max(11px,1em)}
 input[type="range"]{min-height:24px;height:24px;touch-action:pan-y}
 input[type="range"]::-webkit-slider-thumb{width:24px;height:24px}
 input[type="range"]::-moz-range-thumb{width:24px;height:24px}
-.dt-register button,.transformer-register button,.dt-selector button{min-width:24px;min-height:24px}
+.dt-register button,.transformer-register button,.dt-selector button,.transformer-register button.text-link{min-width:24px;min-height:24px;padding-top:4px;padding-bottom:4px;line-height:16px}
 .footer a{display:inline-flex;align-items:center;min-height:24px}
 .gate0-candidates{margin-top:16px}
 .gate0-candidates h4{font-size:13px;margin:14px 0 8px}
 .gate0-model-table input,.gate0-model-table select{min-width:110px;max-width:170px;min-height:28px;padding:4px;border:1px solid var(--border);border-radius:6px;background:#fff;color:var(--foreground)}
 .gate0-model-table td{min-width:110px}
-.chart-wrap.proof-chart{height:220px;width:100%;min-width:0;overflow:hidden}
+.chart-wrap.proof-chart{height:240px;width:100%;min-width:0;overflow:visible}
 @media(max-width:620px){.chart-wrap.proof-chart{height:190px}.gate0-model-table{min-width:900px}}
 
 .release-marker{display:inline-flex;align-items:center;min-height:24px;font-size:11px;color:#5E6B63;margin-left:12px;white-space:nowrap}
 @media(max-width:620px){.release-marker{margin-left:0;flex-basis:100%;font-size:11px}}
+
+/* M4 visual QA corrections: explicit component rules at rendered viewport sizes. */
+.brand-product span{font-size:11px!important}
+@media(max-width:620px){.brand-product span{font-size:11px!important}}
+@media(max-width:380px){.brand-product span{font-size:11px!important}}
+.prov,.capability,.proof-status>span,.proof-kpis small,.proof-state-grid,.proof-state-grid b,
+.proof-state-diagram,.proof-state-diagram small,.proof-table,.proof-table td small,
+.proof-toggle span,.footer-branding>div,.mobile-nav a,.mobile-nav-reset,
+.phone-screen :is(p,span,small,label,strong,b,div),.method-intro :is(p,span,small),
+.method-stat :is(span,small),.method-grid :is(p,span,small,li),
+.claim-column :is(p,span,small),.visual-battery span,.visual-bottom,.visual-bottom span,
+.legend-row,.source-list small,.positioning-copy,.source-note{font-size:max(11px,1em)}
+.proof-state-grid>div{font-size:11px}
+.proof-state-grid b,.proof-state-diagram small{font-size:11px}
+.proof-table{font-size:11px}
+.proof-table td small{font-size:11px}
+.proof-status>span,.proof-kpis small,.proof-toggle span{font-size:11px}
+.proof-chart,.chart-wrap.proof-chart{overflow:visible;height:250px;padding-bottom:10px}
+a.text-link,button.text-link,.transformer-register button.text-link{min-height:24px;padding-top:4px;padding-bottom:4px;line-height:16px}
+:where([id].result-anchor,.result-anchor,[data-result-anchor]){scroll-margin-top:92px}
