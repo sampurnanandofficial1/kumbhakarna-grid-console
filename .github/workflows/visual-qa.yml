@@ -1,0 +1,45 @@
+name: Responsive visual QA
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: Optional deployed URL; leave blank to test local dev server
+        required: false
+        type: string
+permissions:
+  contents: read
+jobs:
+  visual-qa:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - name: Install app
+        run: bun install --frozen-lockfile
+      - name: Start dev server
+        if: ${{ github.event_name == 'pull_request' || inputs.base_url == '' }}
+        run: |
+          bun run dev -- --host 127.0.0.1 --port 4173 --strictPort > /tmp/dev.log 2>&1 &
+          echo $! > /tmp/dev.pid
+          for i in $(seq 1 60); do curl -fsS http://127.0.0.1:4173/ >/dev/null && exit 0; sleep 2; done
+          cat /tmp/dev.log
+          exit 1
+      - name: Install Playwright in CI only
+        run: npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
+      - name: Run visual QA
+        env:
+          BASE_URL: ${{ inputs.base_url || 'http://127.0.0.1:4173' }}
+        run: node scripts/visual-qa.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: responsive-visual-qa
+          path: |
+            visual-qa-*.jpg
+            visual-qa-report.json
+            visual-qa-report.md
+          if-no-files-found: warn

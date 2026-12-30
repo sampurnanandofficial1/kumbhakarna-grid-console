@@ -23,7 +23,10 @@ import {
   EmulatedDeviceKeyring,
   EmulatedTransport,
 } from "../../engine/device-crypto";
-import { GATE0_MODEL, GATE0_ROWS, GATE0_STATUS } from "../../data/gate0";
+import { GATE0_MODEL, GATE0_MODELS, GATE0_ROWS, GATE0_CRITICAL_ROW_MAP } from "../../data/gate0";
+import { benchResults } from "../../data/bench-results";
+import { gate0Decision } from "../../engine/gate0";
+import { sourceById } from "../../data/sources";
 import { PageHeader, Panel, ProvenanceBadge } from "./ui";
 import { Download, RotateCcw, ArrowLeft, ArrowRight, Zap, WifiOff } from "lucide-react";
 import {
@@ -110,6 +113,8 @@ export function ProofLab() {
     [fresh, setFresh] = useState(true),
     [exceptions, setExceptions] = useState("No injected exceptions in latest run");
   const faults = useMemo(() => runDeviceFaultSuite(), []);
+  const gateStatus = gate0Decision(GATE0_MODELS, benchResults);
+
   const dt = useMemo(() => buildDemoFeeder(DEVICE_SEED).find((x) => x.id === "DT-0412")!, []);
   const baseline = useMemo(() => initialDevice(), []);
   const projected = reserveGuard(
@@ -431,29 +436,37 @@ export function ProofLab() {
         title="Gate 0 capability matrix"
         subtitle="Emulator capability is not OEM confirmation; no model is confirmed."
       >
-        <div className="table-scroll">
-          <table className="proof-table">
-            <thead>
-              <tr>
-                <th>Capability</th>
-                <th>This emulator</th>
-                <th>{GATE0_MODEL}</th>
-              </tr>
-            </thead>
+        <div className="table-scroll gate0-matrix-scroll">
+          <table className="proof-table gate0-matrix">
+            <thead><tr><th>Capability</th><th>This emulator</th>{GATE0_MODELS.map((model) => <th key={model.id}>{model.name}</th>)}</tr></thead>
             <tbody>
-              {GATE0_ROWS.map((r) => (
-                <tr key={r[0]}>
-                  <td>{r[0]}</td>
-                  <td>
-                    <span className={"capability " + r[1].toLowerCase()}>{r[1]}</span>
-                  </td>
-                  <td>
-                    <span className={"capability " + r[2].toLowerCase()}>{r[2]}</span>
-                  </td>
+              {GATE0_ROWS.map((row) => (
+                <tr key={row.id}>
+                  <td>{row.capability}{row.critical && <small className="critical-row">CRITICAL · used by Gate 0 decision</small>}</td>
+                  <td><span className={"capability " + row.emulator.toLowerCase()}>{row.emulator}</span></td>
+                  {GATE0_MODELS.map((model) => <td key={model.id}><span className="capability unverified">UNVERIFIED</span>{model.evidence.filter((e) => e.sourceId && ((row.id === "charge-current-limit" && /Zelio|Smart Pro|Li-Smart/i.test(e.quote)) || (row.id === "forced-battery-mode" && /Zelio|Smart Pro|Li-Smart/i.test(e.quote)))).map((e) => <small key={e.sourceId}>PUBLISHED footnote: {e.quote}</small>)}</td>)}
                 </tr>
               ))}
             </tbody>
           </table>
+        </div>
+        <div className="gate0-candidates">
+          <h4>Critical decision mapping</h4>
+          <ul className="proof-gaps">{GATE0_CRITICAL_ROW_MAP.map(([id, label]) => <li key={id}><b>{id}</b> → {label}</li>)}</ul>
+          <h4>OEM outreach tracker · team-maintained in GitHub</h4>
+          <div className="table-scroll">
+            <table className="proof-table gate0-model-table">
+              <thead><tr><th>Candidate</th><th>Stage</th><th>Date</th><th>Team note</th><th>Open unknowns</th></tr></thead>
+              <tbody>{GATE0_MODELS.map((model) => <tr key={model.id}><td><b>{model.name}</b></td><td>{model.outreach.stage}</td><td>{model.outreach.date || "—"}</td><td>{model.outreach.note || "—"}</td><td>{model.unknowns.join("; ")}</td></tr>)}</tbody>
+            </table>
+          </div>
+          <h4>Published public evidence · does not change UNVERIFIED status</h4>
+          <ul className="proof-gaps">
+            {GATE0_MODELS.flatMap((model) => model.evidence.map((evidence) => {
+              const source = sourceById[evidence.sourceId as keyof typeof sourceById];
+              return <li key={evidence.sourceId}><b>PUBLISHED</b> · {model.name}: {evidence.quote} {source?.url ? <a href={source.url} target="_blank" rel="noreferrer">Source</a> : evidence.sourceId}</li>;
+            }))}
+          </ul>
         </div>
         <div className="proof-callout">
           <b>Tier A go / no-go</b>
@@ -464,7 +477,7 @@ export function ProofLab() {
             per home, Battery-Switch only) or a restoration-only service.
           </p>
           <p>
-            Gate 0: <b>{GATE0_STATUS}</b>. No OEM model, warranty or firmware access has been
+            Gate 0: <b>{gateStatus}</b>. No OEM model, warranty or firmware access has been
             confirmed.
           </p>
         </div>
@@ -479,7 +492,7 @@ export function ProofLab() {
             Transformer reading fresh{" "}
             <span>{fresh ? "Advisory cap applied" : "Stale advisory ignored"}</span>
           </label>
-          <div className="proof-chart">
+          <div className="chart-wrap proof-chart">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={restoration}>
                 <CartesianGrid strokeDasharray="3 3" />

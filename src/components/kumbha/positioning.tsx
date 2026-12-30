@@ -13,7 +13,7 @@ export function AggregatorPositioning() {
             <a key={s.id} href={s.url ?? undefined} target="_blank" rel="noreferrer">
               <ProvenanceBadge kind="PUBLISHED" />
               <div>
-                <b>{s.label}</b>
+                <b>{s.label.replace(/^PUBLISHED · /, "")}</b>
                 <small>{s.url}</small>
               </div>
             </a>
