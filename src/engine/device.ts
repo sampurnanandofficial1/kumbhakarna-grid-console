@@ -182,19 +182,23 @@ export function acceptCommand(device: DeviceRuntime, command: DeviceCommand, now
     transitionDevice(device, "VALID_BATTERY_SWITCH");
   } else if (command.action === "KILL_SWITCH") {
     device.lockedOut = true; device.event = null; transitionDevice(device, "KILL_SWITCH");
-    device.returnAt = now + 1 + Math.floor((hashSeed(device.id) % 59000) / 1000);
+    device.returnAt = now + 1 + Math.floor(mulberry32(hashSeed("kill-return:" + device.id))() * RETURN_WINDOW_SECONDS);
   } else if (command.action === "CANCEL") {
     if (!device.event || device.event.eventId !== command.eventId) return response(device, command.eventId, "REJECTED", "MALFORMED", now);
     if (!device.event || device.event.eventId !== command.eventId) return response(device, command.eventId, "REJECTED", "MALFORMED", now);
     device.event = null; transitionDevice(device, "END_OR_CANCEL");
-    device.returnAt = now + 1 + Math.floor((hashSeed(device.id + command.nonce) % 59000) / 1000);
+    device.returnAt = now + 1 + Math.floor(mulberry32(hashSeed("cancel-return:" + device.id + command.nonce))() * RETURN_WINDOW_SECONDS);
   } else if (command.action === "CHARGE_CAP") {
     transitionDevice(device, "CHARGE_CAP");
   }
   device.seenNonces.push(command.nonce);
   if (device.seenNonces.length > 128) device.seenNonces.shift();
-  const accepted = response(device, command.eventId, "ACCEPTED", "OK", now);
-  device.acceptedEvents[command.eventId] = accepted;
+  const accepted = command.action === "CANCEL"
+    ? response(device, command.eventId, "ENDED_EARLY", "CANCELLED", now)
+    : command.action === "KILL_SWITCH"
+      ? response(device, command.eventId, "ENDED_EARLY", "KILL_SWITCH", now)
+      : response(device, command.eventId, "ACCEPTED", "OK", now);
+  if (command.action !== "CANCEL" && command.action !== "KILL_SWITCH") device.acceptedEvents[command.eventId] = accepted;
   return accepted;
 }
 export function tickDevice(device: DeviceRuntime, now: number, options: { cloudConnected?: boolean; optedOut?: boolean; watchdogStalled?: boolean; transformerAdvisory?: TransformerAdvisory } = {}): DeviceResponse | null {
@@ -213,12 +217,12 @@ export function tickDevice(device: DeviceRuntime, now: number, options: { cloudC
   if (device.event && device.state === "EVENT_ARMED" && now >= device.event.startAt) transitionDevice(device, "START_AT");
   if (device.event && device.optedOut && device.state !== "RETURNING") {
       const eventId = device.event.eventId;
-      device.event = null; transitionDevice(device, "END_OR_CANCEL"); device.returnAt = now + 1 + (hashSeed(device.id) % 59000) / 1000;
+      device.event = null; transitionDevice(device, "END_OR_CANCEL"); device.returnAt = now + 1 + Math.floor(mulberry32(hashSeed("event-return:" + device.id))() * RETURN_WINDOW_SECONDS);
       return response(device, eventId, "ENDED_EARLY", "HOUSEHOLD_OVERRIDE", now);
   }
   if (device.event && device.state === "BATTERY_SWITCH") {
     if (device.optedOut) {
-      device.event = null; transitionDevice(device, "END_OR_CANCEL"); device.returnAt = now + 1 + (hashSeed(device.id) % 59000) / 1000;
+      device.event = null; transitionDevice(device, "END_OR_CANCEL"); device.returnAt = now + 1 + Math.floor(mulberry32(hashSeed("event-return:" + device.id))() * RETURN_WINDOW_SECONDS);
       return response(device, device.lastResponse?.eventId ?? "EVENT", "ENDED_EARLY", "HOUSEHOLD_OVERRIDE", now);
     }
     const remainingMin = Math.max(0, (device.event.endAt - now) / 60);
@@ -398,13 +402,13 @@ export function runDeviceFaultSuite(): DeviceFaultResult[] {
 }
 
 export function scheduleFleetKillSwitch(devices: DeviceRuntime[], now: number): DeviceRuntime[] {
-  const ordered = [...devices].sort((a, b) => hashSeed(a.id) - hashSeed(b.id));
+  const ordered = [...devices].sort((a, b) => mulberry32(hashSeed("fleet-return:" + a.id))() - mulberry32(hashSeed("fleet-return:" + b.id))());
   const maxPerTick = Math.max(1, Math.floor(devices.length * MAX_RETURN_SHARE_PER_TICK));
   ordered.forEach((device, index) => {
     device.lockedOut = true;
     device.event = null;
     device.state = "RETURNING";
-    device.returnAt = now + Math.floor(index / maxPerTick) + 1;
+    device.returnAt = now + Math.min(RETURN_WINDOW_SECONDS, Math.floor(index / maxPerTick) + 1);
   });
   return devices;
 }
