@@ -23,7 +23,10 @@ import {
   EmulatedDeviceKeyring,
   EmulatedTransport,
 } from "../../engine/device-crypto";
-import { GATE0_MODEL, GATE0_ROWS, GATE0_STATUS } from "../../data/gate0";
+import { GATE0_MODEL, GATE0_MODELS, GATE0_OUTREACH_STAGES, GATE0_ROWS } from "../../data/gate0";
+import { benchResults } from "../../data/bench-results";
+import { gate0Decision } from "../../engine/gate0";
+import { sourceById } from "../../data/sources";
 import { PageHeader, Panel, ProvenanceBadge } from "./ui";
 import { Download, RotateCcw, ArrowLeft, ArrowRight, Zap, WifiOff } from "lucide-react";
 import {
@@ -110,6 +113,8 @@ export function ProofLab() {
     [fresh, setFresh] = useState(true),
     [exceptions, setExceptions] = useState("No injected exceptions in latest run");
   const faults = useMemo(() => runDeviceFaultSuite(), []);
+  const gateStatus = gate0Decision(GATE0_MODELS, benchResults);
+  const [outreach, setOutreach] = useState<Record<string, { stage: string; date: string; note: string }>>(() => Object.fromEntries(GATE0_MODELS.map((m) => [m.id, { stage: "Not contacted", date: "", note: "" }])));
   const dt = useMemo(() => buildDemoFeeder(DEVICE_SEED).find((x) => x.id === "DT-0412")!, []);
   const baseline = useMemo(() => initialDevice(), []);
   const projected = reserveGuard(
@@ -455,6 +460,33 @@ export function ProofLab() {
             </tbody>
           </table>
         </div>
+        <div className="gate0-candidates">
+          <h4>Candidate models · all UNVERIFIED</h4>
+          <div className="table-scroll">
+            <table className="proof-table gate0-model-table">
+              <thead><tr><th>Candidate</th><th>Team rationale / unknowns</th><th>OEM outreach stage</th><th>Date</th><th>Team note</th></tr></thead>
+              <tbody>
+                {GATE0_MODELS.map((model) => {
+                  const current = outreach[model.id] ?? { stage: "Not contacted", date: "", note: "" };
+                  return <tr key={model.id}>
+                    <td><b>{model.name}</b><small><span className="capability unverified">UNVERIFIED</span></small></td>
+                    <td>{model.rationale}<small>To confirm: {model.unknowns.join("; ")}</small></td>
+                    <td><select aria-label={model.name + " outreach stage"} value={current.stage} onChange={(e) => setOutreach((v) => ({ ...v, [model.id]: { ...current, stage: e.target.value } }))}>{GATE0_OUTREACH_STAGES.map((stage) => <option key={stage}>{stage}</option>)}</select></td>
+                    <td><input aria-label={model.name + " outreach date"} type="date" value={current.date} onChange={(e) => setOutreach((v) => ({ ...v, [model.id]: { ...current, date: e.target.value } }))} /></td>
+                    <td><input aria-label={model.name + " outreach note"} value={current.note} onChange={(e) => setOutreach((v) => ({ ...v, [model.id]: { ...current, note: e.target.value } }))} placeholder="Team-owned note" /></td>
+                  </tr>;
+                })}
+              </tbody>
+            </table>
+          </div>
+          <h4>Published public evidence · does not change UNVERIFIED status</h4>
+          <ul className="proof-gaps">
+            {GATE0_MODELS.flatMap((model) => model.evidence.map((evidence) => {
+              const source = sourceById[evidence.sourceId as keyof typeof sourceById];
+              return <li key={evidence.sourceId}><b>PUBLISHED</b> · {model.name}: {evidence.quote} {source?.url ? <a href={source.url} target="_blank" rel="noreferrer">Source</a> : evidence.sourceId}</li>;
+            }))}
+          </ul>
+        </div>
         <div className="proof-callout">
           <b>Tier A go / no-go</b>
           <p>
@@ -479,7 +511,7 @@ export function ProofLab() {
             Transformer reading fresh{" "}
             <span>{fresh ? "Advisory cap applied" : "Stale advisory ignored"}</span>
           </label>
-          <div className="proof-chart">
+          <div className="chart-wrap proof-chart">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={restoration}>
                 <CartesianGrid strokeDasharray="3 3" />
