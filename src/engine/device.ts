@@ -181,7 +181,7 @@ export function tickDevice(device: DeviceRuntime, now: number, options: { cloudC
   }
   if (options.cloudConnected === false) device.connected = false;
   if (options.cloudConnected === true && !device.connected) {
-    device.connected = true; device.state = device.lockedOut ? "LOCKED_OUT" : "GRID_NORMAL";
+    device.connected = true; device.state = device.lockedOut ? "LOCKED_OUT" : device.event ? (now >= device.event.startAt ? "BATTERY_SWITCH" : "EVENT_ARMED") : "GRID_NORMAL";
     device.bufferedTelemetry.length = 0;
   }
   if (device.event && device.state === "EVENT_ARMED" && now >= device.event.startAt) device.state = "BATTERY_SWITCH";
