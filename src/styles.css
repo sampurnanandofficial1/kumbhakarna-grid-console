@@ -184,3 +184,33 @@ svg text{fill:#5E6B63}
 .proof-state-diagram span{overflow-wrap:anywhere;font-weight:800;color:#245b38}
 .proof-state-diagram small{text-align:center;color:#65766b;font-size:9px}
 @media(max-width:620px){.proof-state-diagram{grid-template-columns:1fr}}
+
+
+/* M3 responsive and accessibility hardening. */
+:where(a,button,input,select,textarea,summary,[tabindex]):focus-visible{
+  outline:3px solid #1769AA;
+  outline-offset:3px;
+  border-radius:4px;
+}
+:where(h1,h2,h3,[id]){scroll-margin-top:92px}
+.mobile-nav[aria-label="Mobile primary navigation"]{max-height:calc(100dvh - 110px);overflow-y:auto;overscroll-behavior:contain}
+.mobile-nav a,.mobile-nav-reset{min-height:40px}
+.chart-wrap,.proof-chart,.table-wrap,.table-scroll{min-width:0;max-width:100%}
+img,svg,canvas{max-width:100%}
+button{touch-action:manipulation}
+@media(max-width:360px){
+  .page-container{width:calc(100% - 24px)}
+  .topbar{padding-left:10px;padding-right:10px}
+  .brand-logo{width:70px}
+  .brand-product strong{font-size:10px}
+  .top-actions>.btn{padding:7px 8px}
+  .proof-kpis{grid-template-columns:minmax(0,1fr)}
+  .proof-state-diagram>div{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);font-size:9px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+@media(forced-colors:active){
+  :focus-visible{outline:2px solid Highlight}
+  .btn-primary,.mobile-nav a[aria-current="page"],.proof-state-diagram>div.active{border:1px solid ButtonText}
+}
