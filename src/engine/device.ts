@@ -185,7 +185,6 @@ export function acceptCommand(device: DeviceRuntime, command: DeviceCommand, now
     device.returnAt = now + 1 + Math.floor(mulberry32(hashSeed("kill-return:" + device.id))() * RETURN_WINDOW_SECONDS);
   } else if (command.action === "CANCEL") {
     if (!device.event || device.event.eventId !== command.eventId) return response(device, command.eventId, "REJECTED", "MALFORMED", now);
-    if (!device.event || device.event.eventId !== command.eventId) return response(device, command.eventId, "REJECTED", "MALFORMED", now);
     device.event = null; transitionDevice(device, "END_OR_CANCEL");
     device.returnAt = now + 1 + Math.floor(mulberry32(hashSeed("cancel-return:" + device.id + command.nonce))() * RETURN_WINDOW_SECONDS);
   } else if (command.action === "CHARGE_CAP") {
@@ -359,7 +358,7 @@ export function runDeviceFaultCase(id: (typeof DEVICE_FAULT_CASES)[number]["id"]
     case "F10": {
       acceptCommand(d, cmd(), 0, true);
       const x = acceptCommand(d, cmd({ nonce: "N-CANCEL", action: "CANCEL", startAt: 60, issuedAt: 60 }), 60, true);
-      observed = x.status + "; state " + d.state; passed = x.status === "ACCEPTED" && d.state === "RETURNING";
+      observed = x.status + " / " + x.reason + "; state " + d.state; passed = x.status === "ENDED_EARLY" && x.reason === "CANCELLED" && d.state === "RETURNING";
       log = "cancel triggers local staggered return"; break;
     }
     case "F11": {
