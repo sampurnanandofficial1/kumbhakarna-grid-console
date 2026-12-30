@@ -88,6 +88,10 @@ describe("device emulator contracts and safety", () => {
     const d = createDevice("D1", "H1");
     const { pair, command } = await signed(base(d.id));
     expect(await verifyDeviceCommand(command, pair.publicKey, nodeSubtle)).toBe(true);
+    const keyring = new EmulatedDeviceKeyring();
+    keyring.register(command.deviceId, command.keyId, pair.publicKey);
+    expect(await keyring.verify(command, nodeSubtle)).toBe(true);
+    expect(await keyring.verify({ ...command, keyId: "unknown" }, nodeSubtle)).toBe(false);
     expect(await verifyDeviceCommand({ ...command, endAt: 1200 }, pair.publicKey, nodeSubtle)).toBe(
       false,
     );
