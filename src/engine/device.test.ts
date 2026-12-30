@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { webcrypto } from "node:crypto";\nimport { runDeviceFaultSuite } from "./device";
 import {
   acceptCommand, createDevice, makeCommand, tickDevice, localReset, DEVICE_POLICY_VERSION,
-  DEVICE_SEED, DEVICE_TRANSITIONS, MAX_RETURN_SHARE_PER_TICK, RETURN_WINDOW_SECONDS,
+  DEVICE_SEED, DEVICE_TRANSITIONS, MAX_RETURN_SHARE_PER_TICK, RETURN_WINDOW_SECONDS, scheduleFleetKillSwitch,
   type DeviceCommand,
 } from "./device";
 import { createSessionKeyPair, signDeviceCommand, verifyDeviceCommand, EmulatedTransport, HardwareTransport } from "./device-crypto";
@@ -67,7 +67,7 @@ describe("device emulator contracts and safety", () => {
     const d = createDevice("D1", "H1");
     expect(acceptCommand(d, base(d.id), 0, false).reason).toBe("BAD_SIGNATURE");
     expect(acceptCommand(d, base(d.id, { nonce: "N-2" }), 0, true, false).reason).toBe("UNKNOWN_KEY");
-    expect(d.anomalyCount).toBe(2);
+    expect(d.anomalyCount).toBe(2);\n    for (let i = 0; i < 3; i++) acceptCommand(d, base(d.id, { nonce: "RATE-" + i }), 0, false);\n    expect(d.rateLimited).toBe(true);
   });
   it("rejects dispatch below reserve without changing the state", () => {
     const d = createDevice("D1", "H1", DEVICE_SEED, 0.7);
@@ -90,7 +90,7 @@ describe("device emulator contracts and safety", () => {
   it("cancels an event and staggers the return", () => {
     const d = createDevice("D1", "H1", DEVICE_SEED, 0.99);
     acceptCommand(d, base(d.id), 0, true);
-    const cancel = base(d.id, { eventId: "CANCEL-1", nonce: "N-C", action: "CANCEL" });
+    const cancel = base(d.id, { nonce: "N-C", action: "CANCEL" });
     expect(acceptCommand(d, cancel, 60, true).status).toBe("ACCEPTED");
     expect(d.state).toBe("RETURNING");
   });
@@ -111,7 +111,7 @@ describe("device emulator contracts and safety", () => {
     expect(result?.reason).toBe("RESERVE_REACHED");
     expect(tickDevice(d, 7300, { watchdogStalled: true })?.reason).toBe("WATCHDOG_RESET");
   });
-  it("uses seeded transport timing and refuses fake hardware", () => {
+  it("stagger-schedules fleet kill-switch returns with no more than 20% per tick", () => {\n    const fleet = Array.from({ length: 10 }, (_, i) => createDevice("F-" + i, "H-" + i));\n    scheduleFleetKillSwitch(fleet, 100);\n    const counts = new Map<number, number>();\n    for (const d of fleet) counts.set(d.returnAt!, (counts.get(d.returnAt!) ?? 0) + 1);\n    expect(Math.max(...counts.values())).toBeLessThanOrEqual(2);\n    expect(Math.max(...counts.keys())).toBeLessThanOrEqual(105);\n  });\n  it("uses seeded transport timing and refuses fake hardware", () => {
     const a = new EmulatedTransport(DEVICE_SEED);
     const b = new EmulatedTransport(DEVICE_SEED);
     expect(a.transmit(4)).toEqual(b.transmit(4));
