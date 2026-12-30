@@ -13,7 +13,7 @@ export type RestorationInput = {
   seed: number;
   strategies?: StrategyKey[];
 };
-type Home = {
+export type Home = {
   id: number;
   inv: boolean;
   basic: number;
@@ -128,7 +128,7 @@ function population(input: RestorationInput, r: () => number): Home[] {
   }
   return homes;
 }
-function chargerFraction(
+export function chargerFraction(
   h: Home,
   t: number,
   soc: number,
