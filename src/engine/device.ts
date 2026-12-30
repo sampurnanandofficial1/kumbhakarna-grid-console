@@ -554,7 +554,7 @@ export function advanceRestoration(
     preSOC: device.soc,
     amps: device.maxCurrentA,
     randomDelay: 0,
-    jitter: hashSeed(device.id) % 10,
+    jitter: Math.floor(mulberry32(hashSeed("restoration-jitter:" + device.id))() * 10),
   };
   const fraction = chargerFraction(
     h,
