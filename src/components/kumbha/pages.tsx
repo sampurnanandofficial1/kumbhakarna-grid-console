@@ -403,6 +403,11 @@ function Placeholder({ page }: { page: PageId }) {
       "Model specification, equations, validation, provenance, Gate 0, pilot design and risks.",
       "M1",
     ],
+    proof: [
+      "Proof Lab",
+      "Run signed device commands, local Reserve Guard checks, restoration sequences and 15 deterministic fault-injection cases.",
+      "M2",
+    ],
   };
   const [title, description, milestone] = names[page];
   return (
