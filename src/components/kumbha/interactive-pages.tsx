@@ -1809,7 +1809,7 @@ function ConsolePage() {
                     >
                       {d.id.slice(-4)}
                     </text>
-                    <text x={x} y={top ? 82 : 197} textAnchor="middle" fontSize="8" fill="#64766b">
+                    <text x={x} y={top ? 82 : 197} textAnchor="middle" fontSize="12" fill="#64766b">
                       {d.group === "Treated" ? "T" : "C"}
                     </text>
                   </g>
