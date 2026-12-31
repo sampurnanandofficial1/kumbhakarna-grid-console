@@ -60,3 +60,8 @@ Every PR must state changes, commands/results, validation deltas, known gaps and
 - Keep every candidate model status UNVERIFIED until OEM confirmation and physical bench evidence are recorded. Never fabricate bench records.
 - Automated visual QA is evidence only. Manual visual sign-off remains open until docs/VISUAL_QA_RECORD.md is completed by a human reviewer.
 - Work on feature branches and open PRs; do not push directly to main while M3 is in progress.
+
+## DERMS interface contract
+- Contract version `kumbhakarna-flex-api/0.1` (`src/engine/derms-contract.ts`, `docs/INTERFACE_CONTRACT.md`). It is in-memory only: no HTTP API, backend or utility connection.
+- Field names may later map to OpenADR 2.0b / IEEE 2030.5. No standards compliance or conformance is claimed until conformance is tested.
+- DERMS is the system of record for commitments. Payable = min(committed, verified) is a TEAM MODEL draft, subject to DISCOM agreement.
