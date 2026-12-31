@@ -1,7 +1,7 @@
 # Kumbhakarna Grid-Edge Console — implementation brief
 
 ## Goal
-A deployed, browser-only prototype that lets a judge explore restoration protection, short-duration inverter flexibility, household reserve protection, DISCOM measurement & verification, economics and evidence in under five minutes.
+A deployed, browser-only prototype that lets a judge explore restoration protection, short-duration inverter flexibility, household reserve protection, DISCOM measurement & verification, economics, a future-facing DERMS contract and auditable proof.
 
 ## Nine routes
 1. Overview (/)
@@ -14,9 +14,19 @@ A deployed, browser-only prototype that lets a judge explore restoration protect
 8. Method & Evidence (/method)
 9. Proof Lab (/proof)
 
+## DERMS contract and trace (Part 2 / release 1.5.0)
+
+The DERMS interface is an in-memory TypeScript contract only, not an HTTP API. Contract version is `kumbhakarna-flex-api/0.1`. It defines FlexRequest, FlexOffer, Confirm, Cancel, Status and MeasuredResult messages with runtime validators. PF 0.87 is a TEAM MODEL assumption and requested kW is derived from requested kVA. feederId is a transformer-code alias in the demo, not a real feeder mapping. The standards design note is: “Field names are designed so they can later map to OpenADR 2.0b / IEEE 2030.5; no standards compliance is claimed until conformance is tested.”
+
+The offer is bounded by feeder P90, current feeder eligibility and device-local Reserve Guard capacity after a simulated 10% holdout. A synthetic partial-offer preset is explicitly labelled SIMULATED; capacity must be calculated from the existing engines, not hard-coded. DERMS-confirmed capacity is the commitment system of record. Kumbhakarna reports delivered capacity through EMULATED verification. Draft payable kVA is `min(committedKVA, verifiedKVA)`, labelled TEAM MODEL and subject to DISCOM agreement.
+
+The existing Proof Lab flow uses eight trace steps: request, eligibility, signed-command, execution, exceptions, telemetry, verification and settlement. Each has a stable ID, emulated-clock timestamp, provenance and previous/current SHA-256 hash. The UI supports chain verification, tamper detection, JSON export and printable draft settlement report. Same seed produces the same model/trace content; ephemeral signature bytes may differ.
+
+See [docs/INTERFACE_CONTRACT.md](INTERFACE_CONTRACT.md) for message descriptions, assumptions register and limitations.
+
 ## Proof Lab (M2)
 
-A client-only, deterministic device emulator with ECDSA P-256/SHA-256 signed commands, a device-local Reserve Guard, simulated-clock state machine, seeded link transport and 15 shared fault-injection cases. Gate 0 remains NOT PASSED: no OEM model or hardware-in-the-loop setup is confirmed. All device outputs are EMULATED, not hardware-validated. See docs/PROOF_TEST_LOG.md for the generated test record.
+A client-only, deterministic device emulator with ECDSA P-256/SHA-256 signed commands, a device-local Reserve Guard, simulated-clock state machine, seeded link transport and 15 shared fault-injection cases. Gate 0 remains NOT PASSED: no OEM model or hardware-in-the-loop setup is confirmed. All device outputs are EMULATED, not hardware-validated. See docs/PROOF_TEST_LOG.md for the preserved generated test record.
 
 ## Two control loops
 **Smart Recharge:** after an outage, jitter each inverter's start by 0–10 minutes, charge at 50% for 60 minutes, ramp over 10 minutes, apply transformer-aware caps (35% above nameplate; 70% above 95% during the restoration window) and retain low-SOC priority below 45%.
