@@ -28,7 +28,8 @@ async function inspect(page, route, width, label, navigate = true) {
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => {
-    if (m.type() === "error" && !/open-meteo/i.test(m.text())) errors.push(m.text());
+    if (m.type() === "error" && !/open-meteo/i.test(m.text() + " " + (m.location()?.url ?? "")))
+      errors.push(m.text());
   });
   await page.setViewportSize({ width, height: 900 });
   await page.route(/api\.open-meteo\.com/, (r) => r.abort());
@@ -88,15 +89,16 @@ async function inspect(page, route, width, label, navigate = true) {
         height: e.getBoundingClientRect().height,
       })),
   );
-  result.chartIssues = await page.evaluate(
-    () =>
-      [...document.querySelectorAll(".chart-wrap,.proof-chart")].filter((w) => {
+  result.chartIssues = await page.evaluate(() =>
+    [...document.querySelectorAll(".chart-wrap,.proof-chart")]
+      .filter((w) => {
         const c = w.getBoundingClientRect();
         return [...w.querySelectorAll("svg,canvas")].some((x) => {
           const r = x.getBoundingClientRect();
           return r.left < c.left - 1 || r.right > c.right + 1 || r.bottom > c.bottom + 1;
         });
-      }).length,
+      })
+      .map((w) => String(w.className)),
   );
   result.errors = errors;
   const failed =
@@ -172,6 +174,25 @@ try {
         .waitFor({ state: "visible", timeout: state.route === "/scenarios" ? 30000 : 10000 })
         .catch(() => {});
       await inspect(page, state.route, width, state.label, false);
+      if (state.label === "Run proof" && width === 1280) {
+        await page.emulateMedia({ media: "print" });
+        const pdf = await page.pdf({ format: "A4", printBackground: true });
+        await page.emulateMedia({ media: "screen" });
+        const pages = (pdf.toString("latin1").match(/\/Type\s*\/Page[^s]/g) || []).length;
+        const printCheck = {
+          route: state.route,
+          width,
+          label: "Print settlement report",
+          status: 200,
+          overflow: false,
+          smallText: [],
+          smallTargets: [],
+          chartIssues: [],
+          errors: pages > 1 ? [`Settlement report prints ${pages} pages; expected 1`] : [],
+        };
+        report.checks.push(printCheck);
+        if (pages > 1) report.failures.push(printCheck);
+      }
       await page.close();
     }
 } finally {
@@ -183,4 +204,5 @@ try {
   );
   console.log(`Visual QA: ${report.checks.length} checks, ${report.failures.length} failures`);
   if (report.failures.length) console.log(JSON.stringify(report.failures, null, 2));
+  if (report.failures.length) process.exitCode = 1;
 }
