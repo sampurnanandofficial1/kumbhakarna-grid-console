@@ -62,7 +62,11 @@ export function ContractConsole() {
         ))}
       </ul>
       <p role="status">
-        Contract status: {status.state} · committed {status.committedKVA.toFixed(2)} kVA (SIMULATED)
+        Contract status: {status.state} ·{" "}
+        {status.state === "CANCELLED"
+          ? "no active commitment"
+          : "committed " + status.committedKVA.toFixed(2) + " kVA"}{" "}
+        (SIMULATED)
       </p>
       <div className="proof-actions">
         <button
@@ -133,6 +137,10 @@ export function ContractConsole() {
           <p>
             Committed {trace.messages.MeasuredResult.committedKVA.toFixed(2)} kVA vs delivered /
             verified {trace.messages.MeasuredResult.verifiedKVA.toFixed(2)} kVA.
+          </p>
+          <p>
+            Payable draft {trace.messages.MeasuredResult.settlement.payableKVA.toFixed(2)} kVA =
+            min(committed, verified) · TEAM MODEL, subject to DISCOM agreement.
           </p>
           <p>
             Kumbhakarna verification uses device meters, smart-meter cross-check and holdout. DISCOM
