@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import {
   createDevice,
   acceptCommand,
@@ -15,6 +15,9 @@ import {
   applyRestoration,
   localReset,
 } from "../../engine/device";
+import { runContractProof } from "../../engine/derms-trace";
+import { getAuditTrace, setAuditTrace, subscribeAuditTrace } from "../../engine/derms-session";
+import { TraceReport, ContractSchemas } from "./derms-contract-ui";
 import { buildDemoFeeder } from "../../engine/feeder";
 import { reserveGuard } from "../../engine/flex";
 import {
@@ -185,82 +188,28 @@ export function ProofLab() {
       keyringRef.current = null;
     };
   }, []);
+  const trace = useSyncExternalStore(subscribeAuditTrace, getAuditTrace, () => null);
+  const [proofBusy, setProofBusy] = useState(false);
   const run = async () => {
-    if (!pair) return;
-    const d = initialDevice();
-    const c = makeCommand({
-      deviceId: d.id,
-      eventId: "PROOF-2026",
-      nonce: "N-2026-1",
-      action: "BATTERY_SWITCH",
-      startAt: 0,
-      endAt: 1200,
-      expiresAt: 300,
-      issuedAt: 0,
-      policyVersion: DEVICE_POLICY_VERSION,
-      keyId: "ephemeral",
-    });
-    keyringRef.current?.register(d.id, "ephemeral", pair.publicKey);
-    const signed = await signDeviceCommand(c, pair.privateKey);
-    const verified = await (keyringRef.current?.verify(signed) ?? Promise.resolve(false));
-    const ack = acceptCommand(d, signed, 0, verified);
-    setSignature(verified ? "ECDSA P-256 / SHA-256 verified" : "Signature invalid");
-    let last = ack;
-    for (let t = 60; t <= 1260; t += 60) last = tickDevice(d, t) ?? last;
-    const fleet = buildEmulatedFleet(dt, DEVICE_SEED);
-    if (fleet[0]) {
-      keyringRef.current?.register(fleet[0].id, "ephemeral", pair.publicKey);
-      const c = makeCommand({
-        deviceId: fleet[0].id,
-        eventId: "EXCEPTION-OPTOUT",
-        nonce: "N-OPTOUT",
-        action: "BATTERY_SWITCH",
-        startAt: 0,
-        endAt: 1200,
-        expiresAt: 300,
-        issuedAt: 0,
-        policyVersion: DEVICE_POLICY_VERSION,
-        keyId: "ephemeral",
-      });
-      const signedC = await signDeviceCommand(c, pair.privateKey);
-      const validC = await (keyringRef.current?.verify(signedC) ?? Promise.resolve(false));
-      acceptCommand(fleet[0], signedC, 0, validC);
-      tickDevice(fleet[0], 60, { optedOut: true });
+    if (!pair || proofBusy) return;
+    setProofBusy(true);
+    try {
+      const next = await runContractProof(DEVICE_SEED, undefined, pair);
+      setAuditTrace(next);
+      setSignature("ECDSA P-256 / SHA-256 verified for every dispatched command");
+      setClock(1860);
+      setResult(
+        "COMPLETED · verified " +
+          next.messages.MeasuredResult.verifiedKVA.toFixed(2) +
+          " kVA (SIMULATED)",
+      );
+      setExceptions(next.messages.MeasuredResult.exceptions.join(" · "));
+      setRan(true);
+    } catch (error) {
+      setResult(error instanceof Error ? error.message : "Proof failed");
+    } finally {
+      setProofBusy(false);
     }
-    if (fleet[1]) {
-      keyringRef.current?.register(fleet[1].id, "ephemeral", pair.publicKey);
-      const c = makeCommand({
-        deviceId: fleet[1].id,
-        eventId: "EXCEPTION-OFFLINE",
-        nonce: "N-OFFLINE",
-        action: "BATTERY_SWITCH",
-        startAt: 0,
-        endAt: 900,
-        expiresAt: 300,
-        issuedAt: 0,
-        policyVersion: DEVICE_POLICY_VERSION,
-        keyId: "ephemeral",
-      });
-      const signedC = await signDeviceCommand(c, pair.privateKey);
-      const validC = await (keyringRef.current?.verify(signedC) ?? Promise.resolve(false));
-      acceptCommand(fleet[1], signedC, 0, validC);
-      for (let t = 60; t <= 960; t += 60) tickDevice(fleet[1], t, { cloudConnected: false });
-    }
-    setExceptions(
-      "1 household opt-out handled · 1 device completed locally through cloud loss with buffered telemetry",
-    );
-    setDevice({ ...d, bufferedTelemetry: [...d.bufferedTelemetry] });
-    setClock(1260);
-    setResult(
-      last.status +
-        " · " +
-        last.reason +
-        " · SOC " +
-        d.soc.toFixed(2) +
-        " · safe return " +
-        d.state,
-    );
-    setRan(true);
   };
   const killSwitch = async () => {
     if (!pair) return;
@@ -338,6 +287,7 @@ export function ProofLab() {
   };
   const reset = () => {
     setStep(0);
+    setAuditTrace(null);
     setDevice(initialDevice());
     setClock(0);
     setRan(false);
@@ -392,6 +342,10 @@ export function ProofLab() {
         title="Three-minute repeatable proof"
         subtitle={`Fixed seed ${DEVICE_SEED} · emulated clock ${clock}s · step ${step + 1}/8`}
       >
+        <p className="small-note">
+          Run proof executes the synthetic partial-offer scenario, including DERMS confirmation. The
+          Console lets you accept or cancel before dispatch.
+        </p>
         <div className="proof-step">
           <b>{String(step + 1).padStart(2, "0")}</b>
           <div>
@@ -405,7 +359,7 @@ export function ProofLab() {
         <div className="proof-actions">
           <button
             className="btn btn-primary"
-            disabled={!pair}
+            disabled={!pair || proofBusy}
             onClick={() => {
               setStep(0);
               void run();
@@ -431,7 +385,9 @@ export function ProofLab() {
             Next <ArrowRight size={14} />
           </button>
         </div>
+        {trace && <TraceReport key={trace.steps[7]?.hash} trace={trace} step={step} />}
       </Panel>
+      {trace && <ContractSchemas messages={trace.messages} />}
       <Panel
         title="Gate 0 capability matrix"
         subtitle="Emulator capability is not OEM confirmation; no model is confirmed."
@@ -621,7 +577,11 @@ export function ProofLab() {
           <p className="small-note">{result}</p>
           <p className="small-note">{exceptions}</p>
           <div className="proof-actions">
-            <button className="btn btn-primary" disabled={!pair} onClick={() => void run()}>
+            <button
+              className="btn btn-primary"
+              disabled={!pair || proofBusy}
+              onClick={() => void run()}
+            >
               <Zap size={14} /> Sign & run 20-min event
             </button>
             <button className="btn btn-secondary" onClick={optout}>
@@ -632,7 +592,7 @@ export function ProofLab() {
             </button>
             <button
               className="btn btn-secondary"
-              disabled={!pair}
+              disabled={!pair || proofBusy}
               onClick={() => void killSwitch()}
             >
               Signed kill switch

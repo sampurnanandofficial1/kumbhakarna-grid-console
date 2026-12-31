@@ -259,3 +259,64 @@ input[type="range"]::-moz-range-thumb{width:24px;height:24px}
 .proof-chart,.chart-wrap.proof-chart{overflow:visible;height:250px;padding-bottom:10px}
 a.text-link,button.text-link,.transformer-register button.text-link{min-height:24px;padding-top:4px;padding-bottom:4px;line-height:16px}
 :where([id].result-anchor,.result-anchor,[data-result-anchor]){scroll-margin-top:92px}
+
+/* Designed DERMS contract and deterministic trace, release 1.5.0. */
+.derms-trace {
+  min-width: 0;
+  margin-top: 1rem;
+}
+.trace-hash {
+  overflow-wrap: anywhere;
+  font-size: 0.8rem;
+}
+.contract-json,
+.trace-step-detail pre {
+  max-height: 24rem;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 0.8rem;
+  background: var(--background);
+  padding: 1rem;
+  border-radius: 0.75rem;
+}
+.settlement-report {
+  border-top: 1px solid var(--border);
+  margin-top: 1rem;
+  padding-top: 1rem;
+}
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+  body:has(.settlement-report) * {
+    visibility: hidden;
+  }
+  body:has(.settlement-report) .settlement-report,
+  body:has(.settlement-report) .settlement-report * {
+    visibility: visible;
+  }
+  .settlement-report {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    color: black;
+    background: white;
+    print-color-adjust: exact;
+  }
+  .settlement-report .proof-kpis {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .settlement-report p,
+  .settlement-report li,
+  .settlement-report .proof-kpis {
+    break-inside: avoid;
+  }
+  .no-print {
+    display: none !important;
+  }
+}
