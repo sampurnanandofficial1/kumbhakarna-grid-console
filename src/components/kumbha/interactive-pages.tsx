@@ -1286,11 +1286,12 @@ function FlexPage() {
                         minTickGap={0}
                         tick={{ fontSize: 11 }}
                         tickMargin={4}
+                        height={44}
                         label={{
                           value: "Minutes after event end",
                           position: "insideBottom",
-                          offset: -4,
-                          fontSize: 9,
+                          offset: 0,
+                          fontSize: 11,
                         }}
                       />
                       <YAxis
@@ -1299,7 +1300,7 @@ function FlexPage() {
                         tickFormatter={(value: number) => String(value.toFixed(1)) + " kVA"}
                       />
                       <Tooltip formatter={(value) => String(Number(value).toFixed(2)) + " kVA"} />
-                      <Legend height={24} iconSize={8} wrapperStyle={{ fontSize: 9 }} />
+                      <Legend height={24} iconSize={8} wrapperStyle={{ fontSize: 11 }} />
                       <Line dataKey="naive" name="Naive" stroke="#C8423F" dot={false} />
                       <Line dataKey="half" name="Staggered half" stroke="#E39B1B" dot={false} />
                       <Line
