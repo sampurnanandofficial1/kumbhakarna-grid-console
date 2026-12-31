@@ -31,6 +31,7 @@ import { Link } from "@tanstack/react-router";
 import evidence from "../../data/m1-evidence.json";
 import { validationRows } from "../../engine/reconciliation";
 import { AggregatorPositioning } from "./positioning";
+import { ContractConsole } from "./derms-contract-ui";
 import { ProofLab } from "./proof-lab";
 import { FLEX_PF_DISCLOSURE } from "../../data/positioning";
 import { PARAMS, type StrategyKey } from "../../engine/params";
@@ -1758,6 +1759,7 @@ function ConsolePage() {
       />
       <AggregatorPositioning />
       <p className="small-note">{FLEX_PF_DISCLOSURE}</p>
+      <ContractConsole />
       <div className="console-grid">
         <div className="console-main">
           <Panel
