@@ -2,7 +2,7 @@
 
 **Live prototype:** [https://kumbhakarna-grid-console.lovable.app](https://kumbhakarna-grid-console.lovable.app)
 
-A frontend-only simulation prototype for Project Kumbhakarna. It demonstrates two coordinated control loops using compatible residential inverter capabilities, with a household Reserve Guard protecting backup.
+A frontend-only simulation prototype for Project Kumbhakarna. It demonstrates restoration protection, short-duration inverter flexibility and a future-facing DERMS interface contract, with a household Reserve Guard protecting backup.
 
 ## The two control loops
 
@@ -18,6 +18,8 @@ The loops solve different operating problems. Staggering recharge moves charging
 3. Select **Reproduce report base cell**.
 4. Compare **No control** with **Smart Recharge · transformer-aware**.
 5. Open the **Validation** tab to inspect report targets, simulated outputs, deltas and indicative tolerances.
+6. Open **DISCOM Console** to inspect the DERMS request/offer/confirm flow.
+7. Open **Proof Lab** to run the eight-step audit trace and verify its SHA-256 chain.
 
 The Overview restoration chart is generated from the restoration engine using seed 2026 and 60 runs. Headline engine results are SIMULATED and are not field evidence. Its plotted series are mean loading at five-minute intervals, and its summary reports mean run-peak loading.
 
@@ -42,13 +44,13 @@ These are engine outputs, not field measurements. The base-cell comparison has t
 - Nine-page experience: Overview, Restoration Lab, 81 Scenarios, Flex Events, Household App, DISCOM Console, Business Case, Method & Evidence and Proof Lab.
 - Deterministic seeded browser simulation; no backend, database, authentication, API keys or personal data.
 - Open-Meteo is the only permitted external request, used for the solar forecast with a six-second timeout and a modelled fallback.
-- No live device, OEM cloud or utility-system connection. No field performance is claimed. Battery-Switch is behind-the-meter flexible demand (no export). The design positions Kumbhakarna as a separate OEM-operated flexibility aggregator that could connect to a utility DERMS in a future pilot; this interface is designed, not built or tested, and no Schneider Electric affiliation or endorsement is implied.
+- No live device, OEM cloud or utility-system connection. No field performance is claimed. Battery-Switch is behind-the-meter flexible demand (no export). The DERMS interface is an in-memory frontend contract only; it is not an HTTP API or utility integration. No Schneider Electric affiliation or endorsement is implied.
 - Reserve Guard uses projected post-event SOC ≥ household reserve; event energy is not double-counted.
 - Deferral value is a one-time timing benefit, not a recurring annual saving. BESS benchmarks represent different services and are not directly interchangeable.
 
-## Proof Lab (M2)
+## Proof Lab (M2 + Part 2)
 
-The **Proof Lab** is a deterministic, software-only device emulator. It demonstrates ephemeral ECDSA P-256 signed commands, a device-local Reserve Guard, seeded transport timing, restoration charging and 15 shared fault-injection cases. Its Gate 0 decision is **NOT PASSED** because no OEM inverter model, firmware access or hardware-in-the-loop setup is confirmed. Emulator results are EMULATED, not hardware validated. No real inverter, OEM cloud or DISCOM connection is present. See [the generated 15-case fault log](docs/PROOF_TEST_LOG.md). M3 adds responsive and keyboard-accessibility hardening plus automated viewport CSS contracts; pixel-level manual review remains outstanding in [the M3 acceptance record](docs/M3_RESPONSIVE_ACCESSIBILITY.md).
+The **Proof Lab** is a deterministic, software-only device emulator. It demonstrates ephemeral ECDSA P-256 signed commands, a device-local Reserve Guard, seeded transport timing, restoration charging and the preserved 15 shared fault-injection cases. Part 2 adds an eight-step request-to-settlement audit trace with SHA-256 chaining, tamper verification, JSON export and a printable settlement-ready draft. All device outputs remain EMULATED; synthetic assumptions remain SIMULATED. Gate 0 is **NOT PASSED** because no OEM inverter model, firmware access or hardware-in-the-loop setup is confirmed. OEM candidate model cells remain UNVERIFIED pending real bench records. No real inverter, OEM cloud or DISCOM connection is present. See [docs/PROOF_TEST_LOG.md](docs/PROOF_TEST_LOG.md) and [docs/INTERFACE_CONTRACT.md](docs/INTERFACE_CONTRACT.md). M3 responsive and keyboard-accessibility hardening remains subject to manual visual review; see [docs/M3_RESPONSIVE_ACCESSIBILITY.md](docs/M3_RESPONSIVE_ACCESSIBILITY.md).
 
 ## Team AA Jewels
 
